@@ -16,6 +16,9 @@ jobs:
   vigilar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
+      NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
     steps:
       - uses: actions/checkout@v5
 
@@ -27,11 +30,10 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Buscar alertas nuevas y enviarlas
+        id: vigilar
         env:
           CATEGORIES: ${{ vars.CATEGORIES || 'toda-la-poblacion' }}
-          NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
           HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
         run: python -m alertas_aesan
 
@@ -48,3 +50,14 @@ jobs:
             git pull --rebase
             git push
           fi
+
+      # El programa ya avisa de sus propios errores. Este paso cubre el resto:
+      # fallos al instalar dependencias, al guardar el estado, timeouts, etc.
+      - name: Avisar del fallo del pipeline
+        if: failure() && steps.vigilar.outcome != 'failure' && env.NTFY_OPS_TOPIC != ''
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -sS -X POST "$NTFY_SERVER" -H "Content-Type: application/json" -d "$(jq -n \
+            --arg topic "$NTFY_OPS_TOPIC" --arg url "$RUN_URL" \
+            '{topic: $topic, title: "alertas-aesan: fallo del pipeline", message: "La ejecución de GitHub Actions ha fallado. Toca para ver el detalle.", click: $url, tags: ["rotating_light"], priority: 4}')"

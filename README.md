@@ -36,6 +36,14 @@ En **Settings → Secrets and variables → Actions**:
 
 El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions.
 
+## Avisos de fallo
+
+| Qué falla | Cómo te enteras | Qué hace falta |
+| --- | --- | --- |
+| AESAN no responde o cambia su web, o falla un envío | Aviso en el tema de `NTFY_OPS_TOPIC` | El secret `NTFY_OPS_TOPIC` y suscribirse a ese tema |
+| Cualquier otro paso del pipeline (dependencias, guardar estado, tiempo agotado) | Aviso en el tema de `NTFY_OPS_TOPIC` con enlace a la ejecución | Lo mismo |
+| El workflow deja de ejecutarse (GitHub lo desactiva, caída de GitHub) | Aviso de healthchecks.io por email o app | Una comprobación en healthchecks.io con periodo 30 min y gracia 1 h, y su URL en `HEALTHCHECK_URL` |
+
 ## Ejecutar en local o en un servidor propio
 
 ```bash
