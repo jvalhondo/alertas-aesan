@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Guía para asistentes de código (y personas) que trabajen en este repositorio. El `README.md` explica el proyecto a quien lo usa; este fichero explica cómo está hecho y qué reglas hay que respetar al cambiarlo.
+
+El proyecto, los comentarios, los mensajes de commit y la documentación están en **español**. Mantén ese idioma.
+
+## Qué hace
+
+Vigila el [buscador de alertas de AESAN](https://www.aesan.gob.es/alertas/buscador-alertas) y avisa cuando aparece una alerta alimentaria nueva. AESAN no tiene RSS ni API, así que se hace scraping del HTML. Se ejecuta en GitHub Actions cada 30 minutos.
+
+## Arquitectura
+
+Flujo de una ejecución (`python -m alertas_aesan`, en `alertas_aesan/__main__.py`):
+
+1. **Extractor** (`extractor.py`): descarga la primera página del buscador para cada categoría de `CATEGORIES` y la convierte en objetos `Alert`. Si la web no responde o el HTML cambia de forma, lanza `ExtractionError`; nunca devuelve una lista vacía en silencio.
+2. **Alerta normalizada** (`models.py`): `Alert` es el único contrato entre el extractor y el resto. El `id` es el slug estable del enlace de detalle (`2026_94`, `2026_55_ampliacion_1`).
+3. **Estado** (`state.py`, guardado en `data/state.json`): alertas vistas, cuándo se vieron (`first_seen`) y qué canales las han recibido (`delivered`). Se escribe de forma atómica y se versiona en el propio repo: el workflow hace commit cuando cambia.
+4. **Distribuidor** (`distributor.py`): para cada canal, envía las alertas pendientes en orden cronológico. Si un envío falla, para ese canal y lo reintenta en la próxima ejecución (durante `retry_days`). Un canal que falla no bloquea a los demás.
+5. **Canales** (`channels/`): hoy solo `NtfyChannel`. Un canal es cualquier clase con `name` y `send(alert)` que lance excepción si falla (protocolo `Channel` en `channels/base.py`). Se registran en `build_channels()` de `__main__.py`.
+6. **Feed** (`feed.py`): genera `feed.xml` (Atom) e `index.html` a partir del estado y se publica en GitHub Pages. **No es un canal**: es una vista del estado, se regenera entera y no lleva marcas de entrega.
+7. **Monitor** (`monitor.py`): latido opcional a un servicio tipo healthchecks.io (`HEALTHCHECK_URL`) y aviso técnico por ntfy (`NTFY_OPS_TOPIC`) si algo falla. Además, si la ejecución falla, el proceso sale con código 1 y GitHub avisa por email.
+
+En el primer arranque (estado vacío) todas las alertas se marcan como entregadas con la marca `bootstrap`, para no mandar una avalancha.
+
+Configuración: variables de entorno, leídas en `config.py` (`Settings.from_env()`). Los identificadores de categoría de AESAN también están ahí.
+
+### Workflows (`.github/workflows/`)
+
+- `vigilar.yml`: cron `8,38 * * * *` (cada 30 minutos, evitando el minuto 0) y lanzamiento manual. Job `vigilar` ejecuta el proceso y hace commit de `data/state.json` si cambió. Los jobs `generar-feed` y `publicar` solo corren si la huella del feed (`python -m alertas_aesan.feed --fingerprint`) cambió o si se lanzó a mano. `generar-feed` y `publicar` están separados a propósito (ver el comentario en el workflow).
+- `tests.yml`: `pytest` en cada push y PR (ignora los push que solo tocan `data/`).
+
+## Desarrollo y tests
+
+Python 3.15 en CI y en el `Dockerfile` (`pyproject.toml` admite >= 3.11).
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+Los tests no hacen peticiones reales: el extractor se prueba con el HTML guardado en `tests/fixtures/listado_toda_poblacion.html`. Si AESAN cambia su web, actualiza esa fixture con una copia real de la página y ajusta el extractor y los tests.
+
+Para probar a mano sin enviar nada, ejecuta sin `NTFY_TOPIC` (solo actualiza el estado) y usa `STATE_PATH` para no tocar `data/state.json`:
+
+```bash
+STATE_PATH=/tmp/state.json python -m alertas_aesan
+python -m alertas_aesan.feed --state /tmp/state.json --out _site
+```
+
+Dependencias de ejecución: solo `requests` y `beautifulsoup4`. No añadas otras sin una buena razón.
+
+## Reglas clave
+
+- **El estado solo cambia cuando hay alertas nuevas o entregas nuevas.** Cada cambio en `data/state.json` es un commit del bot, cada 30 minutos. No añadas al estado marcas de tiempo de ejecución (`last_run` se borra a propósito), contadores ni nada que cambie en cada vuelta. La escritura con `sort_keys=True` también evita diffs falsos.
+- **El feed solo se publica cuando cambia lo que se ve en él.** Si añades campos al estado, decide si deben entrar en `fingerprint()` de `feed.py`.
+- **Extractor y canales desacoplados.** El extractor no sabe nada de canales y los canales solo reciben `Alert`. Todo lo que pasa entre ellos va por `Alert` y el estado. Un canal nuevo no debe exigir tocar el extractor, y un cambio en la web de AESAN no debe exigir tocar los canales.
+- **Si algo falla, que se note.** Los errores de extracción y de envío se acumulan y hacen que el proceso salga con código 1. No los silencies ni devuelvas listas vacías para "seguir adelante".
+- **Respeto a la web de AESAN.** Una sola página por categoría, pausa entre peticiones, `User-Agent` identificable. No aumentes la frecuencia ni pagines el histórico.
+- **Secretos en GitHub Secrets.** `NTFY_TOPIC`, `NTFY_OPS_TOPIC` y `HEALTHCHECK_URL` son secretos: no los escribas en el código, en los tests, en los logs ni en la documentación. `CATEGORIES` y `NTFY_SERVER` son variables normales del repositorio. La lista completa está en el `README.md`.
+- **No edites `data/state.json` a mano** salvo para arreglar un estado roto; lo mantiene el bot. Los commits `estado: actualizar alertas vistas` son del workflow.
+- Si cambias la configuración, los canales o el despliegue, actualiza también el `README.md`.
