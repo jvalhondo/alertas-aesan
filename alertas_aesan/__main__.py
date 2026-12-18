@@ -48,7 +48,7 @@ def run(settings: Settings, session: requests.Session | None = None) -> int:
         # En el primer arranque se marcan como ya enviadas para no mandar una avalancha.
         delivered = {BOOTSTRAP: now_iso()} if bootstrap else {}
         state.add(alert, delivered)
-    state.data["last_run"] = now_iso()
+    state.data.pop("last_run", None)  # sin marca de tiempo: solo hay commit si cambian las alertas
     state.prune(settings.max_alerts_kept)
     state.save()
     log.info("Alertas leídas: %d, nuevas: %d%s", len(found), len(new), " (arranque inicial)" if bootstrap else "")
