@@ -1,4 +1,9 @@
-"""Una ejecución completa: extraer, guardar estado, distribuir y avisar al monitor."""
+"""Punto de entrada: buscar alertas, enviarlas y avisar al monitor.
+
+    python -m alertas_aesan          # todo en uno (Docker, cron propio)
+    python -m alertas_aesan buscar   # solo lee AESAN y guarda las nuevas en el estado
+    python -m alertas_aesan enviar   # solo envía lo pendiente del estado a los canales
+"""
 
 from __future__ import annotations
 
@@ -25,13 +30,10 @@ def build_channels(settings: Settings) -> list[Channel]:
     return channels
 
 
-def run(settings: Settings, session: requests.Session | None = None) -> int:
+def extract(settings: Settings, session: requests.Session | None = None) -> list[str]:
+    """Lee AESAN y guarda en el estado las alertas nuevas. Devuelve los errores."""
     http = session or requests.Session()
     state = State.load(settings.state_path)
-    channels = build_channels(settings)
-    if not channels:
-        log.warning("No hay canales configurados (falta NTFY_TOPIC): solo se actualizará el estado.")
-
     errors: list[str] = []
     found = []
     for i, category in enumerate(settings.categories):
@@ -52,9 +54,20 @@ def run(settings: Settings, session: requests.Session | None = None) -> int:
     state.prune(settings.max_alerts_kept)
     state.save()
     log.info("Alertas leídas: %d, nuevas: %d%s", len(found), len(new), " (arranque inicial)" if bootstrap else "")
+    return errors
 
-    errors.extend(distribute(state, channels, settings.retry_days))
 
+def send(settings: Settings) -> list[str]:
+    """Envía a cada canal lo que tenga pendiente en el estado. Devuelve los errores."""
+    channels = build_channels(settings)
+    if not channels:
+        log.warning("No hay canales configurados (falta NTFY_TOPIC): no se envía nada.")
+        return []
+    return distribute(State.load(settings.state_path), channels, settings.retry_days)
+
+
+def report(settings: Settings, errors: list[str]) -> int:
+    """Aviso técnico y latido. Devuelve el código de salida."""
     if errors:
         detail = "\n".join(errors)
         log.error(detail)
@@ -65,9 +78,26 @@ def run(settings: Settings, session: requests.Session | None = None) -> int:
     return 0
 
 
+def run(settings: Settings, session: requests.Session | None = None) -> int:
+    """Ejecución completa: buscar, enviar e informar."""
+    errors = extract(settings, session)
+    errors.extend(send(settings))
+    return report(settings, errors)
+
+
+COMMANDS = {
+    "todo": run,
+    "buscar": lambda s: report(s, extract(s)),
+    "enviar": lambda s: report(s, send(s)),
+}
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    sys.exit(run(Settings.from_env()))
+    command = sys.argv[1] if len(sys.argv) > 1 else "todo"
+    if command not in COMMANDS:
+        sys.exit(f"Uso: python -m alertas_aesan [{'|'.join(COMMANDS)}]")
+    sys.exit(COMMANDS[command](Settings.from_env()))
 
 
 if __name__ == "__main__":
