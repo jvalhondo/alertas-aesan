@@ -1,0 +1,215 @@
+{
+  "alerts": {
+    "2026_55_ampliacion_1": {
+      "category": "toda-la-poblacion",
+      "date": "2026-07-31",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_55_ampliacion_1",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en salchichón procedente de España (Ref. ES2026/469)",
+      "url": "https://www.aesan.gob.es/alertas/2026_55_ampliacion_1"
+    },
+    "2026_56": {
+      "category": "toda-la-poblacion",
+      "date": "2026-07-31",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_56",
+      "title": "Alerta por presencia de Salmonella spp. en chips de fruta procedentes de Alemania. (Ref. ES2026/473)",
+      "url": "https://www.aesan.gob.es/alertas/2026_56"
+    },
+    "2026_57": {
+      "category": "toda-la-poblacion",
+      "date": "2026-08-04",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_57",
+      "title": "Alerta por presencia de Salmonella spp. en langostinos pelados cocidos procedentes de Honduras. (Ref. ES2026/477)",
+      "url": "https://www.aesan.gob.es/alertas/2026_57"
+    },
+    "2026_61": {
+      "category": "toda-la-poblacion",
+      "date": "2026-08-07",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_61",
+      "title": "Alerta por posible presencia de cuerpos extraños (fragmentos de vidrio) en confituras y en miel procedentes de Francia (Ref. ES2026/482)",
+      "url": "https://www.aesan.gob.es/alertas/2026_61"
+    },
+    "2026_72": {
+      "category": "toda-la-poblacion",
+      "date": "2026-10-22",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_72",
+      "title": "Alerta por presencia de Listeria monocytogenes en mejillones cocidos procedentes de España. (Ref. ES2026/637)",
+      "url": "https://www.aesan.gob.es/alertas/2026_72"
+    },
+    "2026_73": {
+      "category": "toda-la-poblacion",
+      "date": "2026-10-23",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_73",
+      "title": "Alerta por presencia de cuerpos extraños (fragmentos de vidrio) en Salsa Ricotta procedente de Italia. (Ref. ES2026/621)",
+      "url": "https://www.aesan.gob.es/alertas/2026_73"
+    },
+    "2026_74": {
+      "category": "toda-la-poblacion",
+      "date": "2026-10-23",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_74",
+      "title": "Alerta por presencia de Salmonella spp. en clara de huevo pasteurizada. (Ref. ES2026/642)",
+      "url": "https://www.aesan.gob.es/alertas/2026_74"
+    },
+    "2026_75": {
+      "category": "toda-la-poblacion",
+      "date": "2026-10-26",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_75",
+      "title": "Alerta por presencia de Salmonella en tahini de sésamo procedente de Egipto. (Ref. ES2026/648)",
+      "url": "https://www.aesan.gob.es/alertas/2026_75"
+    },
+    "2026_76": {
+      "category": "toda-la-poblacion",
+      "date": "2026-10-27",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_76",
+      "title": "Alerta por posible presencia de fragmentos de cristal en pudding procedente de Dinamarca. (Ref. ES2026/647)",
+      "url": "https://www.aesan.gob.es/alertas/2026_76"
+    },
+    "2026_79": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-04",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_79",
+      "title": "Alerta por presencia de Salmonella en kéfir de cabra procedente de España. (Ref. ES2026/659).",
+      "url": "https://www.aesan.gob.es/alertas/2026_79"
+    },
+    "2026_80": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-04",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_80",
+      "title": "Alerta por presencia de Listeria monocytogenes en jamón cocido procedente de España (Ref. ES2026/665)",
+      "url": "https://www.aesan.gob.es/alertas/2026_80"
+    },
+    "2026_81": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-10",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_81",
+      "title": "Alerta por posible presencia de Listeria monocytogenes en productos lácteos procedentes de España. (Ref.ES2026/678)",
+      "url": "https://www.aesan.gob.es/alertas/2026_81"
+    },
+    "2026_86": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-20",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_86",
+      "title": "Ampliación de información sobre la alerta por posible presencia de Salmonella Enteritidis en huevos procedentes de España. (Ref. ES2026/711)",
+      "url": "https://www.aesan.gob.es/alertas/2026_86"
+    },
+    "2026_87": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-20",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_87",
+      "title": "Alerta por posible presencia de Salmonella Enteritidis en huevos procedentes de España. (Ref. ES2026/711)",
+      "url": "https://www.aesan.gob.es/alertas/2026_87"
+    },
+    "2026_87_ampliacion": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-27",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_87_ampliacion",
+      "title": "Ampliación de información sobre la alerta por posible presencia de Salmonella Enteritidis en huevos procedentes de España. (Ref. ES2026/711)",
+      "url": "https://www.aesan.gob.es/alertas/2026_87_ampliacion"
+    },
+    "2026_88": {
+      "category": "toda-la-poblacion",
+      "date": "2026-11-25",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_88",
+      "title": "Alerta por posible presencia de fragmentos de vidrio en frutos secos procedentes de España. (Ref. ES2026/712)",
+      "url": "https://www.aesan.gob.es/alertas/2026_88"
+    },
+    "2026_90": {
+      "category": "toda-la-poblacion",
+      "date": "2026-12-16",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_90",
+      "title": "Alerta por presencia de semillas de Abrus precatorius, altamente tóxicas, en paté procedente de España (Ref. ES2026/747)",
+      "url": "https://www.aesan.gob.es/alertas/2026_90"
+    },
+    "2026_91": {
+      "category": "toda-la-poblacion",
+      "date": "2026-12-18",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_91",
+      "title": "Alerta por sospecha de semillas de Abrus precatorius, altamente tóxicas, en pollo 5 pimientas procedente de España (Ref. ES2026/747).",
+      "url": "https://www.aesan.gob.es/alertas/2026_91"
+    },
+    "2026_94": {
+      "category": "toda-la-poblacion",
+      "date": "2026-12-18",
+      "delivered": {
+        "bootstrap": "2026-12-18T14:53:51+00:00"
+      },
+      "first_seen": "2026-12-18T14:53:51+00:00",
+      "id": "2026_94",
+      "title": "Alerta por presencia de semillas de Abrus precatorius, altamente tóxicas, en pimienta rosa y mezcla de pimientas procedentes de Brasil (Ref. ES2026/747)",
+      "url": "https://www.aesan.gob.es/alertas/2026_94"
+    }
+  },
+  "last_run": "2026-12-18T14:53:51+00:00",
+  "version": 1
+}
