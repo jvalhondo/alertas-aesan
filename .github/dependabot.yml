@@ -1,0 +1,24 @@
+# Actualizaciones automáticas: un PR al mes por ecosistema, con todo agrupado.
+# Las menores y de parche se fusionan solas si pasan los tests (ver tests.yml);
+# las mayores llegan en PR aparte y quedan abiertas para revisarlas a mano.
+# La versión de Python (workflows y Dockerfile) se cambia a mano: ver README.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
