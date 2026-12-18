@@ -9,6 +9,10 @@ Avisa en el móvil cuando la [Agencia Española de Seguridad Alimentaria y Nutri
 
 Cada aviso lleva el título de la alerta, la fecha y un botón para abrir la ficha completa en AESAN. La app guarda el historial de avisos recibidos.
 
+### Feed RSS/Atom e historial web
+
+Sin instalar nada: el historial de alertas está en `https://jvalhondo.github.io/alertas-aesan/` y el feed en `https://jvalhondo.github.io/alertas-aesan/feed.xml`. Añade el feed a cualquier lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes.
+
 ## Cómo funciona
 
 | Pieza | Fichero | Qué hace |
@@ -18,6 +22,7 @@ Cada aviso lleva el título de la alerta, la fecha y un botón para abrir la fic
 | Estado | `data/state.json` | Alertas vistas y qué canales las han recibido. Se guarda en el propio repositorio. |
 | Distribuidor | `alertas_aesan/distributor.py` | Envía lo pendiente a cada canal y reintenta los fallos en la siguiente ejecución. |
 | Canales | `alertas_aesan/channels/` | Hoy, ntfy. Añadir otro canal es escribir una clase con `name` y `send(alert)`. |
+| Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom) e `index.html` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. |
 | Monitor | `alertas_aesan/monitor.py` | Latido externo opcional y aviso técnico si algo falla. |
 
 En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta".
@@ -34,7 +39,9 @@ En **Settings → Secrets and variables → Actions**:
 | `CATEGORIES` | Variable | No | `toda-la-poblacion` (por defecto), `alergias`, `complementos`, separadas por comas. |
 | `NTFY_SERVER` | Variable | No | Servidor ntfy propio. Por defecto `https://ntfy.sh`. |
 
-El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions.
+El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions. Cuando encuentra alertas nuevas (o al lanzarlo a mano) vuelve a publicar el feed en GitHub Pages.
+
+Para activar GitHub Pages (una sola vez): **Settings → Pages → Build and deployment → Source: GitHub Actions**. Después, lanza el workflow a mano para la primera publicación.
 
 ## Ejecutar en local o en un servidor propio
 
@@ -42,6 +49,7 @@ El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano
 pip install -r requirements-dev.txt
 pytest
 NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan
+python -m alertas_aesan.feed --out _site   # genera el feed y la página en _site/
 ```
 
 Con Docker (plan B, por ejemplo en un mini PC):

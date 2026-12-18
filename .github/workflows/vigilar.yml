@@ -16,6 +16,8 @@ jobs:
   vigilar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      feed_changed: ${{ steps.guardar.outputs.feed_changed }}
     steps:
       - uses: actions/checkout@v5
 
@@ -25,6 +27,10 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      - name: Huella del feed antes de buscar
+        id: antes
+        run: echo "huella=$(python -m alertas_aesan.feed --fingerprint)" >> "$GITHUB_OUTPUT"
 
       - name: Buscar alertas nuevas y enviarlas
         env:
@@ -36,8 +42,12 @@ jobs:
         run: python -m alertas_aesan
 
       - name: Guardar estado
+        id: guardar
         if: always()
         run: |
+          if [ "$(python -m alertas_aesan.feed --fingerprint)" != "${{ steps.antes.outputs.huella }}" ]; then
+            echo "feed_changed=true" >> "$GITHUB_OUTPUT"
+          fi
           git config user.name "alertas-aesan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/state.json
@@ -48,3 +58,39 @@ jobs:
             git pull --rebase
             git push
           fi
+
+  # Regenera el feed Atom y la página de historial en GitHub Pages.
+  # Solo cuando hay alertas nuevas o al lanzarlo a mano, para no desplegar cada 30 minutos.
+  publicar:
+    needs: vigilar
+    if: always() && (needs.vigilar.outputs.feed_changed == 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.desplegar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}  # incluye el estado que acaba de guardar el paso anterior
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Generar feed y página
+        run: python -m alertas_aesan.feed --out _site --base-url "${{ steps.pages.outputs.base_url }}"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: desplegar
+        uses: actions/deploy-pages@v5

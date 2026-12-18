@@ -1,0 +1,59 @@
+import xml.etree.ElementTree as ET
+
+from alertas_aesan.feed import ATOM_NS, build_atom, build_index, fingerprint, write_site
+from alertas_aesan.models import Alert
+from alertas_aesan.state import State
+
+NS = {"a": ATOM_NS}
+BASE = "https://usuario.github.io/alertas-aesan/"
+
+
+def make_state(tmp_path):
+    state = State(str(tmp_path / "state.json"))
+    state.add(Alert("2026_90", "toda-la-poblacion", "Alerta por Listeria en paté & queso <España>", "2026-12-16",
+                    "https://www.aesan.gob.es/alertas/2026_90"))
+    state.add(Alert("2026_55_ampliacion_1", "toda-la-poblacion", "Ampliación de información (Ref. ES2026/469)",
+                    "2026-07-31", "https://www.aesan.gob.es/alertas/2026_55_ampliacion_1"))
+    state.add(Alert("2026_94", "toda-la-poblacion", "Alerta por Abrus precatorius en pimienta", "2026-12-18",
+                    "https://www.aesan.gob.es/alertas/2026_94"))
+    return state
+
+
+def test_atom_is_valid_and_ordered(tmp_path):
+    root = ET.fromstring(build_atom(make_state(tmp_path), BASE))
+    assert root.tag == f"{{{ATOM_NS}}}feed"
+    assert root.find("a:link[@rel='self']", NS).get("href") == BASE + "feed.xml"
+    ids = [e.find("a:id", NS).text for e in root.findall("a:entry", NS)]
+    assert ids == [
+        "https://www.aesan.gob.es/alertas/2026_94",
+        "https://www.aesan.gob.es/alertas/2026_90",
+        "https://www.aesan.gob.es/alertas/2026_55_ampliacion_1",
+    ]
+    titles = [e.find("a:title", NS).text for e in root.findall("a:entry", NS)]
+    assert titles[1] == "Alerta por Listeria en paté & queso <España>", "el texto se escapa y se recupera intacto"
+    summary = root.findall("a:entry", NS)[2].find("a:summary", NS).text
+    assert summary.startswith("Actualización de alerta · 31/07/2026")
+
+
+def test_fingerprint_ignores_runs_and_deliveries(tmp_path):
+    state = make_state(tmp_path)
+    before = fingerprint(state)
+    state.data["last_run"] = "2030-01-01T00:00:00+00:00"
+    state.mark_delivered("2026_94", "ntfy")
+    assert fingerprint(state) == before
+    state.add(Alert("2026_95", "toda-la-poblacion", "Otra alerta", "2026-12-19", "https://www.aesan.gob.es/alertas/2026_95"))
+    assert fingerprint(state) != before
+
+
+def test_index_escapes_and_links_feed(tmp_path):
+    page = build_index(make_state(tmp_path), BASE)
+    assert "paté &amp; queso &lt;España&gt;" in page
+    assert f'href="{BASE}feed.xml"' in page
+    assert "Actualización</span>" in page
+
+
+def test_empty_state_builds(tmp_path):
+    write_site(State(str(tmp_path / "state.json")), str(tmp_path / "site"), BASE)
+    root = ET.parse(tmp_path / "site" / "feed.xml").getroot()
+    assert root.findall("a:entry", NS) == []
+    assert (tmp_path / "site" / "index.html").exists()
