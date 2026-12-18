@@ -97,3 +97,12 @@ def test_bootstrap_without_channels_does_not_flood_later(tmp_path, listing_html,
     s.ntfy_topic = "test-topic"
     assert run(s, FakeSession(listing_html)) == 0
     assert sent == []
+
+
+def test_state_unchanged_when_nothing_new(tmp_path, listing_html, monkeypatch):
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: None)
+    s = settings(tmp_path)
+    run(s, FakeSession(listing_html))
+    before = (tmp_path / "state.json").read_bytes()
+    run(s, FakeSession(listing_html))
+    assert (tmp_path / "state.json").read_bytes() == before, "sin alertas nuevas no debe haber commit"
