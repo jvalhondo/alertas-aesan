@@ -28,6 +28,9 @@ Configuración: variables de entorno, leídas en `config.py` (`Settings.from_env
 
 - `vigilar.yml`: cron `8,38 * * * *` (cada 30 minutos, evitando el minuto 0) y lanzamiento manual. Job `vigilar` ejecuta el proceso y hace commit de `data/state.json` si cambió. Los jobs `generar-feed` y `publicar` solo corren si la huella del feed (`python -m alertas_aesan.feed --fingerprint`) cambió o si se lanzó a mano. `generar-feed` y `publicar` están separados a propósito (ver el comentario en el workflow).
 - `tests.yml`: `pytest` en cada push y PR (ignora los push que solo tocan `data/`).
+- `dependabot.yml`: un PR al mes para las dependencias de Python y otro para las acciones. El job `fusion-dependabot` de `tests.yml` los fusiona si pasan los tests y no son versiones mayores.
+
+Las acciones se fijan por hash con la versión en un comentario (`uses: owner/accion@<sha> # vX.Y.Z`) y cada job declara solo los `permissions` que necesita. Mantén las dos cosas al añadir pasos o workflows. No protejas `main` con checks obligatorios: el bot hace push directo del estado.
 
 ## Desarrollo y tests
 
