@@ -60,3 +60,32 @@ Con Docker (plan B, por ejemplo en un mini PC):
 docker build -t alertas-aesan .
 docker run --rm -v "$PWD/data:/data" -e NTFY_TOPIC=mi-tema-secreto alertas-aesan
 ```
+
+## Mantenimiento: si vuelves a esto dentro de meses
+
+Para quien retome el proyecto sin recordar nada. Los detalles técnicos y las reglas de diseño están en [`AGENTS.md`](AGENTS.md); si usas un asistente de código, lo leerá solo.
+
+### Comprobar que sigue funcionando
+
+1. **Actions → Vigilar alertas AESAN**: debe haber una ejecución cada 30 minutos (GitHub puede retrasarlas unos minutos). Verde es que todo fue bien.
+2. **Historial de commits**: los commits `estado: actualizar alertas vistas` los hace el bot cada vez que aparece una alerta nueva. Si AESAN ha publicado alertas y no hay commits recientes, algo falla.
+3. **El feed** (`https://jvalhondo.github.io/alertas-aesan/`) debe mostrar las últimas alertas de la web de AESAN.
+
+Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio. Si están configurados, también llegan un aviso al tema `NTFY_OPS_TOPIC` y un aviso de healthchecks.io cuando las ejecuciones dejan de llegar.
+
+### Si deja de funcionar
+
+| Síntoma | Causa probable | Qué hacer |
+| --- | --- | --- |
+| Falla con "El listado no tiene alertas" o "Tarjeta de alerta incompleta" | AESAN ha cambiado el HTML de su web. | Guarda la página actual en `tests/fixtures/`, ajusta los selectores de `alertas_aesan/extractor.py` y comprueba con `pytest`. |
+| Falla con "No se pudo leer AESAN" de vez en cuando | La web de AESAN estuvo caída un rato. | Nada: la siguiente ejecución lo recoge. Solo hay que mirarlo si se repite durante horas. |
+| El workflow aparece como desactivado | GitHub desactiva los workflows programados de repos públicos tras 60 días sin actividad. | **Actions → Vigilar alertas AESAN → Enable workflow**, y lánzalo a mano. |
+| Falla al enviar a ntfy | ntfy.sh caído o tema cambiado. | Revisa el secreto `NTFY_TOPIC`. Los envíos fallidos se reintentan solos durante 7 días. |
+| Falla el job `publicar` | GitHub Pages desactivado o cambio en las acciones de Pages. | Revisa **Settings → Pages** (Source: GitHub Actions). |
+
+### Tareas habituales
+
+- **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
+- **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarán todas en la siguiente ejecución.
+- **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca todo lo existente como visto sin enviar nada.
+- **Actualizar Python**: cambia la versión en `.github/workflows/*.yml` y en el `Dockerfile`, y comprueba que los tests pasan.
