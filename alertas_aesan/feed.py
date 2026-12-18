@@ -1,4 +1,4 @@
-"""Feed Atom y página de historial, generados a partir del estado.
+"""Feed Atom, página de historial, llms.txt y sitemap.xml, generados a partir del estado.
 
 No es un canal del distribuidor: es una vista del estado. Se regenera entera en cada
 publicación, así que no necesita reintentos ni marcas de entrega.
@@ -25,6 +25,23 @@ ATOM_NS = "http://www.w3.org/2005/Atom"
 FEED_TITLE = "Alertas alimentarias AESAN"
 FEED_SUBTITLE = "Alertas publicadas por la Agencia Española de Seguridad Alimentaria y Nutrición (no oficial)."
 MAX_ENTRIES = 50
+SOURCE_URL = "https://www.aesan.gob.es/alertas/buscador-alertas"
+REPO_URL = "https://github.com/jvalhondo/alertas-aesan"
+
+# Texto para buscadores y agentes de IA. Español primero (es el público), inglés para quien busque desde fuera.
+DESCRIPTION = (
+    "Feed RSS/Atom no oficial con las alertas alimentarias de AESAN (Agencia Española de Seguridad "
+    "Alimentaria y Nutrición): retiradas de productos, alérgenos no declarados, Listeria, Salmonella… "
+    "Se actualiza cada 30 minutos."
+)
+DESCRIPTION_EN = (
+    "Unofficial RSS/Atom feed of food safety alerts and product recalls published by AESAN, "
+    "the Spanish Agency for Food Safety and Nutrition. Updated every 30 minutes."
+)
+KEYWORDS = [
+    "AESAN", "alertas alimentarias", "seguridad alimentaria", "retirada de productos", "alérgenos",
+    "RSS", "Atom", "España", "food safety", "food recall", "Spain",
+]
 
 
 def entries(state: State, limit: int = MAX_ENTRIES) -> list[dict]:
@@ -74,11 +91,12 @@ def build_atom(state: State, base_url: str) -> bytes:
     sub(feed, "subtitle", FEED_SUBTITLE)
     sub(feed, "link", rel="self", type="application/atom+xml", href=base_url + "feed.xml")
     sub(feed, "link", rel="alternate", type="text/html", href=base_url)
-    sub(feed, "link", rel="related", type="text/html", href="https://www.aesan.gob.es/alertas/buscador-alertas")
-    sub(feed, "updated", max((_updated(e) for e in items), default="1970-01-01T00:00:00Z"))
+    sub(feed, "link", rel="related", type="text/html", href=SOURCE_URL)
+    sub(feed, "updated", _last_updated(state))
     author = sub(feed, "author")
     sub(author, "name", "alertas-aesan")
-    sub(feed, "generator", "alertas-aesan")
+    sub(author, "uri", REPO_URL)
+    sub(feed, "generator", "alertas-aesan", uri=REPO_URL)
 
     for entry in items:
         alert = Alert.from_dict(entry)
@@ -96,6 +114,36 @@ def build_atom(state: State, base_url: str) -> bytes:
     return ET.tostring(feed, encoding="utf-8", xml_declaration=True) + b"\n"
 
 
+def _last_updated(state: State) -> str:
+    """Fecha de la alerta vista más recientemente; estable entre ejecuciones sin alertas nuevas."""
+    return max((_updated(e) for e in entries(state)), default="1970-01-01T00:00:00Z")
+
+
+def _json_ld(base_url: str, updated: str) -> str:
+    """Metadatos schema.org (Dataset con distribución Atom): los leen Google Dataset Search y los agentes."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": FEED_TITLE,
+        "alternateName": "AESAN food safety alerts feed (unofficial)",
+        "description": f"{DESCRIPTION} {DESCRIPTION_EN}",
+        "url": base_url,
+        "sameAs": REPO_URL,
+        "keywords": KEYWORDS,
+        "inLanguage": "es",
+        "isAccessibleForFree": True,
+        "spatialCoverage": {"@type": "Place", "name": "España"},
+        "dateModified": updated,
+        "isBasedOn": SOURCE_URL,
+        "creator": {"@type": "Organization", "name": "alertas-aesan", "url": REPO_URL},
+        "distribution": [
+            {"@type": "DataDownload", "encodingFormat": "application/atom+xml", "contentUrl": base_url + "feed.xml"},
+        ],
+    }
+    # "</" no puede aparecer dentro de <script>; json.dumps no lo escapa por sí solo.
+    return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+
 def build_index(state: State, base_url: str) -> str:
     base_url = base_url.rstrip("/") + "/"
     rows = []
@@ -108,13 +156,29 @@ def build_index(state: State, base_url: str) -> str:
         )
     items = "\n".join(rows) or "<li>Aún no hay alertas.</li>"
     feed_url = html.escape(base_url + "feed.xml")
+    page_url = html.escape(base_url)
+    description = html.escape(DESCRIPTION)
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{FEED_TITLE}</title>
+<title>{FEED_TITLE} · feed RSS/Atom no oficial</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{page_url}">
 <link rel="alternate" type="application/atom+xml" title="{FEED_TITLE}" href="{feed_url}">
+<link rel="alternate" type="text/plain" title="llms.txt" href="{page_url}llms.txt">
+<link rel="sitemap" type="application/xml" href="{page_url}sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="alertas-aesan">
+<meta property="og:title" content="{FEED_TITLE} (feed RSS/Atom no oficial)">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{page_url}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{_json_ld(base_url, _last_updated(state))}
+</script>
 <style>
 body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #222; }}
 li {{ margin: .6rem 0; }}
@@ -126,15 +190,61 @@ small {{ color: #666; }}
 </head>
 <body>
 <h1>{FEED_TITLE}</h1>
-<p>{FEED_SUBTITLE} Se revisa cada 30 minutos.</p>
+<p>{description}</p>
+<p lang="en"><small>{html.escape(DESCRIPTION_EN)}</small></p>
 <a class="feed" href="{feed_url}">Suscribirse al feed (Atom)</a>
 <ul>
 {items}
 </ul>
-<p><small>Fuente: <a href="https://www.aesan.gob.es/alertas/buscador-alertas">buscador de alertas de AESAN</a>.
-En caso de duda, prevalece la ficha oficial.</small></p>
+<p><small>Fuente: <a href="{SOURCE_URL}">buscador de alertas de AESAN</a>.
+En caso de duda, prevalece la ficha oficial. Proyecto independiente, sin relación con AESAN:
+<a href="{REPO_URL}">código en GitHub</a>.</small></p>
 </body>
 </html>
+"""
+
+
+def build_llms_txt(state: State, base_url: str) -> str:
+    """Resumen en Markdown para agentes de IA (convención llms.txt, https://llmstxt.org/)."""
+    base_url = base_url.rstrip("/") + "/"
+    latest = []
+    for entry in entries(state, limit=10):
+        alert = Alert.from_dict(entry)
+        latest.append(f"- [{alert.title}]({alert.url}): {_kind(alert)}, {alert.date}")
+    latest_md = "\n".join(latest) or "- Aún no hay alertas."
+    return f"""# {FEED_TITLE}
+
+> {DESCRIPTION} {DESCRIPTION_EN}
+
+AESAN no publica RSS ni API de sus alertas. Este proyecto independiente lee su buscador
+({SOURCE_URL}) cada 30 minutos y publica las alertas nuevas como feed Atom.
+No es una fuente oficial: ante cualquier duda, prevalece la ficha de AESAN enlazada en cada entrada.
+
+## Cómo usarlo
+
+- [Feed Atom]({base_url}feed.xml): las {MAX_ENTRIES} alertas más recientes, de la más nueva a la más antigua. Cada entrada tiene título, fecha de publicación (`published`, solo el día), momento en que se detectó (`updated`), categoría y enlace a la ficha oficial. El `id` de cada entrada es la URL de la ficha.
+- [Historial web]({base_url}): la misma información en HTML.
+- [Código fuente]({REPO_URL}): Python, GitHub Actions y GitHub Pages. Se puede desplegar una copia propia con avisos por ntfy.
+
+Las ampliaciones de alertas anteriores suelen titularse "Ampliación de información…" y enlazan a una ficha propia.
+
+## Últimas alertas
+
+{latest_md}
+"""
+
+
+def build_sitemap(state: State, base_url: str) -> str:
+    base_url = base_url.rstrip("/") + "/"
+    lastmod = _last_updated(state)[:10]
+    urls = "\n".join(
+        f"  <url><loc>{html.escape(base_url + path)}</loc><lastmod>{lastmod}</lastmod></url>"
+        for path in ("", "feed.xml", "llms.txt")
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{urls}
+</urlset>
 """
 
 
@@ -144,6 +254,10 @@ def write_site(state: State, out_dir: str, base_url: str) -> None:
         fh.write(build_atom(state, base_url))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(build_index(state, base_url))
+    with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as fh:
+        fh.write(build_llms_txt(state, base_url))
+    with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as fh:
+        fh.write(build_sitemap(state, base_url))
     open(os.path.join(out_dir, ".nojekyll"), "w").close()
 
 

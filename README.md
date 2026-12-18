@@ -1,6 +1,12 @@
-# Alertas AESAN
+# Alertas AESAN: feed RSS/Atom de alertas alimentarias
 
-Avisa en el móvil cuando la [Agencia Española de Seguridad Alimentaria y Nutrición](https://www.aesan.gob.es/alertas/buscador-alertas) publica una alerta alimentaria nueva. AESAN no ofrece RSS ni API, así que este proyecto lee su buscador cada 30 minutos.
+**Feed RSS/Atom no oficial de las alertas alimentarias de AESAN** (Agencia Española de Seguridad Alimentaria y Nutrición) y avisos en el móvil cuando se publica una nueva: retiradas de productos, alérgenos no declarados, Listeria, Salmonella, cuerpos extraños… AESAN no ofrece RSS ni API, así que este proyecto lee su [buscador de alertas](https://www.aesan.gob.es/alertas/buscador-alertas) cada 30 minutos.
+
+- **Feed Atom:** <https://jvalhondo.github.io/alertas-aesan/feed.xml>
+- **Historial web:** <https://jvalhondo.github.io/alertas-aesan/>
+- **Para agentes de IA:** <https://jvalhondo.github.io/alertas-aesan/llms.txt>
+
+> **English:** unofficial RSS/Atom feed of food safety alerts and product recalls from AESAN, the Spanish Agency for Food Safety and Nutrition (Spain's food safety authority). AESAN has no RSS feed or API, so this project scrapes its alert search page every 30 minutes and publishes new alerts at <https://jvalhondo.github.io/alertas-aesan/feed.xml>. Not affiliated with AESAN; the official alert page always prevails.
 
 ## Cómo suscribirse
 
@@ -13,6 +19,13 @@ Cada aviso lleva el título de la alerta, la fecha y un botón para abrir la fic
 
 Sin instalar nada: el historial de alertas está en `https://jvalhondo.github.io/alertas-aesan/` y el feed en `https://jvalhondo.github.io/alertas-aesan/feed.xml`. Añade el feed a cualquier lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes.
 
+### Para agentes de IA y programas
+
+- `feed.xml` es Atom estándar: cada entrada lleva título, `published` (día de la alerta), `updated` (cuándo se detectó), categoría y enlace a la ficha oficial, que también es su `id`.
+- `llms.txt` resume en Markdown qué es el feed, cómo leerlo y las últimas alertas (convención [llms.txt](https://llmstxt.org/)).
+- `index.html` declara el feed con `<link rel="alternate" type="application/atom+xml">` y lleva metadatos schema.org (`Dataset`) en JSON-LD.
+- Pide el feed como mucho cada 30 minutos: no cambia más a menudo.
+
 ## Cómo funciona
 
 | Pieza | Fichero | Qué hace |
@@ -22,7 +35,7 @@ Sin instalar nada: el historial de alertas está en `https://jvalhondo.github.io
 | Estado | `data/state.json` | Alertas vistas y qué canales las han recibido. Se guarda en el propio repositorio. |
 | Distribuidor | `alertas_aesan/distributor.py` | Envía lo pendiente a cada canal y reintenta los fallos en la siguiente ejecución. |
 | Canales | `alertas_aesan/channels/` | Hoy, ntfy. Añadir otro canal es escribir una clase con `name` y `send(alert)`. |
-| Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom) e `index.html` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. |
+| Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom), `index.html`, `llms.txt` y `sitemap.xml` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. |
 | Monitor | `alertas_aesan/monitor.py` | Latido externo opcional y aviso técnico si algo falla. |
 
 En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta".
@@ -88,4 +101,5 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 - **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
 - **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarán todas en la siguiente ejecución.
 - **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca todo lo existente como visto sin enviar nada.
+- **Publicar la web tras cambiar `feed.py`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano.
 - **Actualizar Python**: cambia la versión en `.github/workflows/*.yml` y en el `Dockerfile`, y comprueba que los tests pasan.
