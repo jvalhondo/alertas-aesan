@@ -63,7 +63,9 @@ Para activar GitHub Pages (una sola vez): **Settings → Pages → Build and dep
 ```bash
 pip install -r requirements-dev.txt
 pytest
-NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan
+NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan          # buscar y enviar
+NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan buscar   # o por separado: buscar…
+NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan enviar   # …y enviar lo pendiente
 python -m alertas_aesan.feed --out _site   # genera el feed y la página en _site/
 ```
 

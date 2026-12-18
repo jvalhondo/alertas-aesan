@@ -106,3 +106,21 @@ def test_state_unchanged_when_nothing_new(tmp_path, listing_html, monkeypatch):
     before = (tmp_path / "state.json").read_bytes()
     run(s, FakeSession(listing_html))
     assert (tmp_path / "state.json").read_bytes() == before, "sin alertas nuevas no debe haber commit"
+
+
+def test_buscar_and_enviar_separately(tmp_path, listing_html, monkeypatch):
+    from alertas_aesan.__main__ import extract, send
+
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    run(s, FakeSession(listing_html))
+    state = json.loads((tmp_path / "state.json").read_text())
+    del state["alerts"]["2026_94"]
+    (tmp_path / "state.json").write_text(json.dumps(state))
+
+    assert extract(s, FakeSession(listing_html)) == []
+    assert sent == [], "buscar no envía nada"
+    assert send(s) == []
+    assert len(sent) == 1 and sent[0]["click"].endswith("/alertas/2026_94")
+    assert send(s) == [] and len(sent) == 1, "lo ya enviado queda marcado y no se repite"
