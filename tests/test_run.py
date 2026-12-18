@@ -1,0 +1,99 @@
+import json
+
+from alertas_aesan.__main__ import run
+from alertas_aesan.channels.ntfy import format_message
+from alertas_aesan.config import Settings
+from alertas_aesan.models import Alert
+
+
+class FakeResponse:
+    def __init__(self, text="", status=200):
+        self.text = text
+        self.status_code = status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import requests
+            raise requests.HTTPError(f"HTTP {self.status_code}")
+
+
+class FakeSession:
+    def __init__(self, html):
+        self.html = html
+
+    def get(self, *args, **kwargs):
+        return FakeResponse(self.html)
+
+
+def settings(tmp_path, **kw):
+    return Settings(state_path=str(tmp_path / "state.json"), ntfy_topic="test-topic", **kw)
+
+
+def test_first_run_does_not_flood(tmp_path, listing_html, monkeypatch):
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    assert run(settings(tmp_path), FakeSession(listing_html)) == 0
+    assert sent == []
+    state = json.loads((tmp_path / "state.json").read_text())
+    assert "2026_94" in state["alerts"]
+
+
+def test_new_alert_is_sent_once(tmp_path, listing_html, monkeypatch):
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    run(s, FakeSession(listing_html))
+    # Simula que la alerta más reciente aún no se había visto.
+    state = json.loads((tmp_path / "state.json").read_text())
+    del state["alerts"]["2026_94"]
+    (tmp_path / "state.json").write_text(json.dumps(state))
+
+    assert run(s, FakeSession(listing_html)) == 0
+    assert len(sent) == 1 and sent[0]["click"].endswith("/alertas/2026_94")
+    assert run(s, FakeSession(listing_html)) == 0
+    assert len(sent) == 1, "una alerta ya enviada no se repite"
+
+
+def test_failed_send_is_retried(tmp_path, listing_html, monkeypatch):
+    s = settings(tmp_path)
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: None)
+    run(s, FakeSession(listing_html))
+    state = json.loads((tmp_path / "state.json").read_text())
+    del state["alerts"]["2026_94"]
+    (tmp_path / "state.json").write_text(json.dumps(state))
+
+    def boom(self, p):
+        raise RuntimeError("ntfy caído")
+
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", boom)
+    assert run(s, FakeSession(listing_html)) == 1
+
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    assert run(s, FakeSession(listing_html)) == 0
+    assert len(sent) == 1
+
+
+def test_empty_listing_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: None)
+    assert run(settings(tmp_path), FakeSession("<html></html>")) == 1
+
+
+def test_format_message_update():
+    alert = Alert(id="2026_55_ampliacion_1", category="toda-la-poblacion", title="Ampliación de información (Ref. ES2026/469)",
+                  date="2026-07-31", url="https://www.aesan.gob.es/alertas/2026_55_ampliacion_1")
+    msg = format_message(alert)
+    assert msg["title"] == "AESAN · Actualización de alerta"
+    assert "31/07/2026" in msg["message"]
+    assert msg["priority"] == 3
+
+
+def test_bootstrap_without_channels_does_not_flood_later(tmp_path, listing_html, monkeypatch):
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    s.ntfy_topic = None
+    run(s, FakeSession(listing_html))
+    s.ntfy_topic = "test-topic"
+    assert run(s, FakeSession(listing_html)) == 0
+    assert sent == []
