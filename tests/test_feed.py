@@ -1,6 +1,9 @@
 import xml.etree.ElementTree as ET
 
-from alertas_aesan.feed import ATOM_NS, build_atom, build_index, fingerprint, write_site
+import json
+import re
+
+from alertas_aesan.feed import ATOM_NS, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, write_site
 from alertas_aesan.models import Alert
 from alertas_aesan.state import State
 
@@ -56,4 +59,41 @@ def test_empty_state_builds(tmp_path):
     write_site(State(str(tmp_path / "state.json")), str(tmp_path / "site"), BASE)
     root = ET.parse(tmp_path / "site" / "feed.xml").getroot()
     assert root.findall("a:entry", NS) == []
-    assert (tmp_path / "site" / "index.html").exists()
+    for name in ("index.html", "llms.txt", "sitemap.xml"):
+        assert (tmp_path / "site" / name).exists()
+
+
+def test_index_has_discovery_metadata(tmp_path):
+    page = build_index(make_state(tmp_path), BASE)
+    assert f'<link rel="alternate" type="application/atom+xml" title="Alertas alimentarias AESAN" href="{BASE}feed.xml">' in page
+    assert '<meta name="description"' in page
+    assert f'<meta property="og:url" content="{BASE}">' in page
+    data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
+    assert data["@type"] == "Dataset"
+    assert data["distribution"][0]["contentUrl"] == BASE + "feed.xml"
+    assert data["dateModified"] == _feed_updated(tmp_path)
+
+
+def _feed_updated(tmp_path):
+    root = ET.fromstring(build_atom(make_state(tmp_path), BASE))
+    return root.find("a:updated", NS).text
+
+
+def test_llms_txt_and_sitemap(tmp_path):
+    state = make_state(tmp_path)
+    llms = build_llms_txt(state, BASE)
+    assert llms.startswith("# Alertas alimentarias AESAN\n\n> ")
+    assert f"]({BASE}feed.xml)" in llms
+    assert "[Alerta por Abrus precatorius en pimienta](https://www.aesan.gob.es/alertas/2026_94)" in llms
+    root = ET.fromstring(build_sitemap(state, BASE))
+    locs = [e.text for e in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert locs == [BASE, BASE + "feed.xml", BASE + "llms.txt"]
+
+
+def test_site_is_stable_between_runs(tmp_path):
+    """Sin alertas nuevas, la web generada no cambia (no hay fechas de ejecución)."""
+    state = make_state(tmp_path)
+    write_site(state, str(tmp_path / "a"), BASE)
+    write_site(state, str(tmp_path / "b"), BASE)
+    for name in ("index.html", "feed.xml", "llms.txt", "sitemap.xml"):
+        assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
