@@ -41,7 +41,7 @@ En **Settings → Secrets and variables → Actions**:
 
 El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions. Cuando encuentra alertas nuevas (o al lanzarlo a mano) vuelve a publicar el feed en GitHub Pages.
 
-Las dependencias y las acciones se actualizan solas: Dependabot abre un PR al mes y, si es una versión menor o de parche y los tests pasan, el workflow `Tests` lo fusiona. Las versiones mayores quedan abiertas para revisarlas a mano. Las acciones están fijadas por hash (con la versión en un comentario) y cada job tiene solo los permisos que necesita.
+Las dependencias y las acciones se actualizan solas: Dependabot abre un PR al mes y, si los tests pasan, el workflow `Tests` lo fusiona, también las versiones mayores. Si una actualización rompe algo, llega el email de fallo de GitHub y basta con revertir ese commit. Las acciones están fijadas por hash (con la versión en un comentario) y cada job tiene solo los permisos que necesita.
 
 Para activar GitHub Pages (una sola vez): **Settings → Pages → Build and deployment → Source: GitHub Actions**. Después, lanza el workflow a mano para la primera publicación.
 

@@ -1,17 +1,19 @@
 # Actualizaciones automáticas: un PR al mes por ecosistema, con todo agrupado.
-# Las menores y de parche se fusionan solas si pasan los tests (ver tests.yml);
-# las mayores llegan en PR aparte y quedan abiertas para revisarlas a mano.
+# Se fusionan solas si pasan los tests (ver tests.yml), también las versiones mayores:
+# si algo se rompe, GitHub avisa por email y basta con revertir el commit.
 # La versión de Python (workflows y Dockerfile) se cambia a mano: ver README.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    # requirements*.txt usa rangos (requests>=2.32,<3): pip ya instala la última versión del rango,
+    # así que solo hace falta un PR cuando sale una versión fuera del rango.
+    versioning-strategy: increase-if-necessary
     schedule:
       interval: monthly
     groups:
       python:
         patterns: ["*"]
-        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -20,5 +22,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-        update-types: [minor, patch]
 
