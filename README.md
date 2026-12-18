@@ -84,6 +84,6 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 ### Tareas habituales
 
 - **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
-- **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Las alertas que ya están en la web de la categoría nueva se enviarán en la siguiente ejecución.
-- **Empezar de cero sin avalancha de avisos**: vacía `data/state.json` (o bórralo). La siguiente ejecución marca todo lo existente como visto sin enviar nada.
+- **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarán todas en la siguiente ejecución.
+- **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca todo lo existente como visto sin enviar nada.
 - **Actualizar Python**: cambia la versión en `.github/workflows/*.yml` y en el `Dockerfile`, y comprueba que los tests pasan.
