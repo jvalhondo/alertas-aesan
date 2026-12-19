@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from urllib.parse import urljoin
 
 import requests
@@ -68,18 +69,33 @@ def parse_listing(html: str, category: str) -> list[Alert]:
     return alerts
 
 
-def fetch_category(category: str, session: requests.Session | None = None, timeout: int = 30) -> list[Alert]:
+def fetch_category(
+    category: str,
+    session: requests.Session | None = None,
+    timeout: int = 30,
+    retry_pause: float = 60,
+) -> list[Alert]:
+    """Descarga la primera página de la categoría.
+
+    Si AESAN no responde, se reintenta una sola vez tras `retry_pause` segundos:
+    un corte puntual de su web no debe dar una ejecución fallida. Si el segundo
+    intento también falla, se lanza ExtractionError como siempre.
+    """
     http = session or requests.Session()
-    try:
-        response = http.get(
-            BASE_URL + SEARCH_PATH,
-            params={"type": CATEGORIES[category]},
-            headers={"User-Agent": USER_AGENT, "Accept-Language": "es-ES,es;q=0.9"},
-            timeout=timeout,
-        )
-        response.raise_for_status()
-    except requests.RequestException as exc:
-        raise ExtractionError(f"No se pudo leer AESAN ({category}): {exc}") from exc
+    for attempt in (1, 2):
+        try:
+            response = http.get(
+                BASE_URL + SEARCH_PATH,
+                params={"type": CATEGORIES[category]},
+                headers={"User-Agent": USER_AGENT, "Accept-Language": "es-ES,es;q=0.9"},
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            break
+        except requests.RequestException as exc:
+            if attempt == 2:
+                raise ExtractionError(f"No se pudo leer AESAN ({category}): {exc}") from exc
+            time.sleep(retry_pause)
     alerts = parse_listing(response.text, category)
     if not alerts:
         raise ExtractionError(

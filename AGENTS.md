@@ -12,7 +12,7 @@ Vigila el [buscador de alertas de AESAN](https://www.aesan.gob.es/alertas/buscad
 
 Flujo de una ejecución (`python -m alertas_aesan`, en `alertas_aesan/__main__.py`):
 
-1. **Extractor** (`extractor.py`): descarga la primera página del buscador para cada categoría de `CATEGORIES` y la convierte en objetos `Alert`. Si la web no responde o el HTML cambia de forma, lanza `ExtractionError`; nunca devuelve una lista vacía en silencio.
+1. **Extractor** (`extractor.py`): descarga la primera página del buscador para cada categoría de `CATEGORIES` y la convierte en objetos `Alert`. Si la web no responde, reintenta una sola vez al minuto (los cortes puntuales de AESAN son normales). Si sigue sin responder o el HTML cambia de forma, lanza `ExtractionError`; nunca devuelve una lista vacía en silencio.
 2. **Alerta normalizada** (`models.py`): `Alert` es el único contrato entre el extractor y el resto. El `id` es el slug estable del enlace de detalle (`2026_94`, `2026_55_ampliacion_1`).
 3. **Estado** (`state.py`, guardado en `data/state.json`): alertas vistas, cuándo se vieron (`first_seen`) y qué canales las han recibido (`delivered`). Se escribe de forma atómica y se versiona en el propio repo: el workflow hace commit cuando cambia.
 4. **Distribuidor** (`distributor.py`): para cada canal, envía las alertas pendientes en orden cronológico. Si un envío falla, para ese canal y lo reintenta en la próxima ejecución (durante `retry_days`). Un canal que falla no bloquea a los demás.
