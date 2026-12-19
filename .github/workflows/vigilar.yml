@@ -1,9 +1,16 @@
 name: Vigilar alertas AESAN
 
 on:
+  # El disparador principal es cron-job.org, que lanza workflow_dispatch cada 30 minutos (ver README).
+  # El cron de GitHub se queda de respaldo: GitHub descarta muchas franjas y solo arranca unas pocas veces al día.
   schedule:
-    - cron: "8,38 * * * *"  # cada 30 minutos (evita el minuto 0, el más cargado en GitHub)
+    - cron: "8,38 * * * *"  # evita el minuto 0, el más cargado en GitHub
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar el feed aunque no haya alertas nuevas"
+        type: boolean
+        default: false  # cron-job.org no envía inputs: así no se despliega Pages cada 30 minutos
 
 permissions:
   contents: read  # cada job pide solo lo que necesita
@@ -74,10 +81,10 @@ jobs:
           fi
 
   # Regenera el feed Atom y la página de historial en GitHub Pages.
-  # Solo cuando hay alertas nuevas o al lanzarlo a mano, para no desplegar cada 30 minutos.
+  # Solo cuando hay alertas nuevas o si se lanza a mano marcando "publicar", para no desplegar cada 30 minutos.
   generar-feed:
     needs: vigilar
-    if: always() && (needs.vigilar.outputs.feed_changed == 'true' || github.event_name == 'workflow_dispatch')
+    if: always() && (needs.vigilar.outputs.feed_changed == 'true' || inputs.publicar)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

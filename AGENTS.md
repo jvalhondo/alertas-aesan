@@ -6,7 +6,7 @@ El proyecto, los comentarios, los mensajes de commit y la documentación están 
 
 ## Qué hace
 
-Vigila el [buscador de alertas de AESAN](https://www.aesan.gob.es/alertas/buscador-alertas) y avisa cuando aparece una alerta alimentaria nueva. AESAN no tiene RSS ni API, así que se hace scraping del HTML. Se ejecuta en GitHub Actions cada 30 minutos.
+Vigila el [buscador de alertas de AESAN](https://www.aesan.gob.es/alertas/buscador-alertas) y avisa cuando aparece una alerta alimentaria nueva. AESAN no tiene RSS ni API, así que se hace scraping del HTML. Se ejecuta en GitHub Actions cada 30 minutos, lanzado desde fuera por cron-job.org.
 
 ## Arquitectura
 
@@ -26,7 +26,7 @@ Configuración: variables de entorno, leídas en `config.py` (`Settings.from_env
 
 ### Workflows (`.github/workflows/`)
 
-- `vigilar.yml`: cron `8,38 * * * *` (cada 30 minutos, evitando el minuto 0) y lanzamiento manual. Job `vigilar` ejecuta el proceso y hace commit de `data/state.json` si cambió. Los jobs `generar-feed` y `publicar` solo corren si la huella del feed (`python -m alertas_aesan.feed --fingerprint`) cambió o si se lanzó a mano. `generar-feed` y `publicar` están separados a propósito (ver el comentario en el workflow).
+- `vigilar.yml`: lo lanza cada 30 minutos **cron-job.org** con `workflow_dispatch` vía API (token fine-grained de Jorge, solo este repo, permiso Actions read/write, caduca hacia diciembre de 2027; detalles y renovación en el `README.md`). El cron propio `8,38 * * * *` se queda de respaldo: el `schedule` de GitHub descarta muchas franjas (está documentado que puede retrasarse y descartar ejecuciones con carga) y aquí solo arranca unas pocas veces al día. No quites ninguno de los dos disparadores. Job `vigilar` ejecuta el proceso y hace commit de `data/state.json` si cambió. Los jobs `generar-feed` y `publicar` solo corren si la huella del feed (`python -m alertas_aesan.feed --fingerprint`) cambió o si se lanzó a mano con el input `publicar` marcado. No condiciones nada a `github.event_name == 'workflow_dispatch'`: así llegan también las ejecuciones de cron-job.org, y desplegaría Pages cada 30 minutos. `generar-feed` y `publicar` están separados a propósito (ver el comentario en el workflow).
 - `tests.yml`: `pytest` en cada push y PR (ignora los push que solo tocan `data/`).
 - `dependabot.yml`: un PR al mes para las dependencias de Python y otro para las acciones. El job `fusion-dependabot` de `tests.yml` los fusiona si pasan los tests, también las versiones mayores (decisión de Jorge: mínimo mantenimiento; un fallo se ve por el email de GitHub y se revierte).
 
@@ -55,10 +55,10 @@ Dependencias de ejecución: solo `requests` y `beautifulsoup4`. No añadas otras
 ## Reglas clave
 
 - **El estado solo cambia cuando hay alertas nuevas o entregas nuevas.** Cada cambio en `data/state.json` es un commit del bot, cada 30 minutos. No añadas al estado marcas de tiempo de ejecución (`last_run` se borra a propósito), contadores ni nada que cambie en cada vuelta. La escritura con `sort_keys=True` también evita diffs falsos.
-- **El feed solo se publica cuando cambia lo que se ve en él.** Si añades campos al estado, decide si deben entrar en `fingerprint()` de `feed.py`. Lo generado no debe depender de la hora de ejecución (las fechas salen del estado), para que dos generaciones seguidas den el mismo resultado. Un cambio en las plantillas de `feed.py` no se publica solo: hay que lanzar el workflow a mano.
+- **El feed solo se publica cuando cambia lo que se ve en él.** Si añades campos al estado, decide si deben entrar en `fingerprint()` de `feed.py`. Lo generado no debe depender de la hora de ejecución (las fechas salen del estado), para que dos generaciones seguidas den el mismo resultado. Un cambio en las plantillas de `feed.py` no se publica solo: hay que lanzar el workflow a mano con `publicar` marcado.
 - **Extractor y canales desacoplados.** El extractor no sabe nada de canales y los canales solo reciben `Alert`. Todo lo que pasa entre ellos va por `Alert` y el estado. Un canal nuevo no debe exigir tocar el extractor, y un cambio en la web de AESAN no debe exigir tocar los canales.
 - **Si algo falla, que se note.** Los errores de extracción y de envío se acumulan y hacen que el proceso salga con código 1. No los silencies ni devuelvas listas vacías para "seguir adelante".
 - **Respeto a la web de AESAN.** Una sola página por categoría, pausa entre peticiones, `User-Agent` identificable. No aumentes la frecuencia ni pagines el histórico.
-- **Secretos en GitHub Secrets.** `NTFY_TOPIC`, `NTFY_OPS_TOPIC` y `HEALTHCHECK_URL` son secretos: no los escribas en el código, en los tests, en los logs ni en la documentación. `CATEGORIES` y `NTFY_SERVER` son variables normales del repositorio. La lista completa está en el `README.md`.
+- **Secretos en GitHub Secrets.** `NTFY_TOPIC`, `NTFY_OPS_TOPIC` y `HEALTHCHECK_URL` son secretos: no los escribas en el código, en los tests, en los logs ni en la documentación. El token de cron-job.org no está en el repo ni en GitHub Secrets, solo en cron-job.org: tampoco lo escribas en ningún sitio. `CATEGORIES` y `NTFY_SERVER` son variables normales del repositorio. La lista completa está en el `README.md`.
 - **No edites `data/state.json` a mano** salvo para arreglar un estado roto; lo mantiene el bot. Los commits `estado: actualizar alertas vistas` son del workflow.
 - Si cambias la configuración, los canales o el despliegue, actualiza también el `README.md`.

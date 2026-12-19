@@ -52,11 +52,30 @@ En **Settings → Secrets and variables → Actions**:
 | `CATEGORIES` | Variable | No | `toda-la-poblacion` (por defecto), `alergias`, `complementos`, separadas por comas. |
 | `NTFY_SERVER` | Variable | No | Servidor ntfy propio. Por defecto `https://ntfy.sh`. |
 
-El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions. Cuando encuentra alertas nuevas (o al lanzarlo a mano) vuelve a publicar el feed en GitHub Pages.
+El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions. Cuando encuentra alertas nuevas vuelve a publicar el feed en GitHub Pages. Para forzar la publicación (por ejemplo, tras cambiar `feed.py`), lánzalo a mano marcando la casilla **Publicar el feed aunque no haya alertas nuevas**.
+
+### Quién lanza el workflow cada 30 minutos
+
+El cron de GitHub Actions (`schedule`) no es fiable: GitHub avisa en su [documentación](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) de que puede retrasarse y descartar ejecuciones cuando hay carga, y en este repo solo arranca unas 4 o 5 veces al día (medido en diciembre de 2026). Por eso el disparador principal es externo:
+
+- **[cron-job.org](https://cron-job.org)** (cuenta de Jorge) hace cada 30 minutos (en los minutos :00 y :30) esta petición a la API de GitHub:
+
+  ```
+  POST https://api.github.com/repos/jvalhondo/alertas-aesan/actions/workflows/vigilar.yml/dispatches
+  Authorization: Bearer <token>
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2022-11-28
+
+  {"ref":"main"}
+  ```
+
+  Si todo va bien, GitHub responde `204`. Esas ejecuciones aparecen en Actions con el evento `workflow_dispatch`.
+- **El token** es un *fine-grained personal access token* de Jorge con acceso solo a este repositorio y un único permiso: **Actions: Read and write**. Caduca al año de crearse: **hay que renovarlo hacia diciembre de 2027** (ver «Tareas habituales»). No está en el repositorio ni en GitHub Secrets: solo en la cabecera del trabajo de cron-job.org.
+- **El cron de GitHub se queda de respaldo** (`8,38 * * * *`): si cron-job.org se cae, siguen llegando unas cuantas ejecuciones al día. La `concurrency` del workflow evita que dos ejecuciones se pisen.
 
 Las dependencias y las acciones se actualizan solas: Dependabot abre un PR al mes y, si los tests pasan, el workflow `Tests` lo fusiona, también las versiones mayores. Si una actualización rompe algo, llega el email de fallo de GitHub y basta con revertir ese commit. Las acciones están fijadas por hash (con la versión en un comentario) y cada job tiene solo los permisos que necesita.
 
-Para activar GitHub Pages (una sola vez): **Settings → Pages → Build and deployment → Source: GitHub Actions**. Después, lanza el workflow a mano para la primera publicación.
+Para activar GitHub Pages (una sola vez): **Settings → Pages → Build and deployment → Source: GitHub Actions**. Después, lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas** para la primera publicación.
 
 ## Ejecutar en local o en un servidor propio
 
@@ -82,7 +101,7 @@ Para quien retome el proyecto sin recordar nada. Los detalles técnicos y las re
 
 ### Comprobar que sigue funcionando
 
-1. **Actions → Vigilar alertas AESAN**: debe haber una ejecución cada 30 minutos (GitHub puede retrasarlas unos minutos). Verde es que todo fue bien.
+1. **Actions → Vigilar alertas AESAN**: debe haber una ejecución `workflow_dispatch` cada 30 minutos (las lanza cron-job.org) y alguna `schedule` suelta (el cron de GitHub). Verde es que todo fue bien.
 2. **Historial de commits**: los commits `estado: actualizar alertas vistas` los hace el bot cada vez que aparece una alerta nueva. Si AESAN ha publicado alertas y no hay commits recientes, algo falla.
 3. **El feed** (`https://jvalhondo.github.io/alertas-aesan/`) debe mostrar las últimas alertas de la web de AESAN.
 
@@ -95,6 +114,7 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 | Falla con "El listado no tiene alertas" o "Tarjeta de alerta incompleta" | AESAN ha cambiado el HTML de su web. | Guarda la página actual en `tests/fixtures/`, ajusta los selectores de `alertas_aesan/extractor.py` y comprueba con `pytest`. |
 | Falla con "No se pudo leer AESAN" de vez en cuando | La web de AESAN estuvo caída un rato. | Nada: la siguiente ejecución lo recoge. Solo hay que mirarlo si se repite durante horas. |
 | El workflow aparece como desactivado | GitHub desactiva los workflows programados de repos públicos tras 60 días sin actividad. | **Actions → Vigilar alertas AESAN → Enable workflow**, y lánzalo a mano. |
+| Ya no hay ejecuciones `workflow_dispatch` cada 30 minutos | El token de cron-job.org ha caducado o se ha revocado (cron-job.org mostrará errores `401`), o el trabajo de cron-job.org está desactivado. | Renueva el token (ver «Tareas habituales») o reactiva el trabajo en cron-job.org. Mientras tanto, el cron de GitHub sigue lanzando unas pocas ejecuciones al día. |
 | Falla al enviar a ntfy | ntfy.sh caído o tema cambiado. | Revisa el secreto `NTFY_TOPIC`. Los envíos fallidos se reintentan solos durante 7 días. |
 | Falla el job `publicar` | GitHub Pages desactivado o cambio en las acciones de Pages. | Revisa **Settings → Pages** (Source: GitHub Actions). |
 
@@ -103,5 +123,10 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 - **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
 - **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarán todas en la siguiente ejecución.
 - **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca todo lo existente como visto sin enviar nada.
-- **Publicar la web tras cambiar `feed.py`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano.
+- **Publicar la web tras cambiar `feed.py`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**.
+- **Renovar el token de cron-job.org** (caduca hacia diciembre de 2027; GitHub avisa por email unos días antes):
+  1. En GitHub, **Settings (de tu cuenta) → Developer settings → Personal access tokens → Fine-grained tokens**. Abre el token actual y pulsa **Regenerate token**, o crea uno nuevo con *Repository access: Only select repositories → alertas-aesan*, permiso **Actions: Read and write** y caducidad de un año.
+  2. En cron-job.org, edita el trabajo y cambia la cabecera `Authorization: Bearer <token>` por el token nuevo.
+  3. Pulsa **Test run** en cron-job.org (debe responder `204`) y comprueba que aparece una ejecución `workflow_dispatch` en Actions.
+  4. Si creaste uno nuevo, borra el antiguo en GitHub y apunta la nueva fecha de caducidad en este README.
 - **Actualizar Python**: cambia la versión en `.github/workflows/*.yml` y en el `Dockerfile`, y comprueba que los tests pasan.
