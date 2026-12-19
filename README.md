@@ -10,14 +10,22 @@
 
 ## Cómo suscribirse
 
+### Feed RSS/Atom (público, sin registro)
+
+Añade `https://jvalhondo.github.io/alertas-aesan/feed.xml` a cualquier lector de feeds: Feedly, Inoreader, NetNewsWire, Thunderbird… o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes, cada una con su fecha, su categoría y el enlace a la ficha oficial en AESAN.
+
+Si solo quieres consultarlas, el historial está en <https://jvalhondo.github.io/alertas-aesan/>.
+
+### Avisos en el móvil con ntfy (tema privado)
+
+El proyecto también manda cada alerta nueva como notificación a un tema de [ntfy](https://ntfy.sh). Ese tema es privado: no se publica en ningún sitio y lo reparte quien mantiene el proyecto.
+
 1. Instala la app [ntfy](https://ntfy.sh) (Android o iOS).
 2. Suscríbete al tema que te haya pasado quien mantiene el proyecto.
 
 Cada aviso lleva el título de la alerta, la fecha y un botón para abrir la ficha completa en AESAN. La app guarda el historial de avisos recibidos.
 
-### Feed RSS/Atom e historial web
-
-Sin instalar nada: el historial de alertas está en `https://jvalhondo.github.io/alertas-aesan/` y el feed en `https://jvalhondo.github.io/alertas-aesan/feed.xml`. Añade el feed a cualquier lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes.
+Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que notifique las entradas nuevas.
 
 ### Para agentes de IA y programas
 
