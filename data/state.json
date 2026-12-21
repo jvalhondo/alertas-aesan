@@ -219,6 +219,17 @@
       "id": "2026_94_amp",
       "title": "Ampliación de información sobre la alerta por presencia de semillas de Abrus precatorius, altamente tóxicas, en pimienta rosa y mezcla de pimientas procedentes de Brasil (Ref. ES2026/747)",
       "url": "https://www.aesan.gob.es/alertas/2026_94_amp"
+    },
+    "2026_95": {
+      "category": "toda-la-poblacion",
+      "date": "2026-12-21",
+      "delivered": {
+        "ntfy": "2026-12-21T18:31:06+00:00"
+      },
+      "first_seen": "2026-12-21T18:31:05+00:00",
+      "id": "2026_95",
+      "title": "Alerta por presencia de semillas de Abrus precatorius en sazonadores de pimienta procedentes de España (Ref. ES2026/756)",
+      "url": "https://www.aesan.gob.es/alertas/2026_95"
     }
   },
   "version": 1
