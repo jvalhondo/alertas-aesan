@@ -48,15 +48,14 @@ $ultima
 <main>
 <section id="alertas"><div class="ancho">
 <div class="titular">
-<div><h2>Últimas alertas</h2>
+<div><h2>Alertas publicadas</h2>
+$resumen
 <p>Pulsa en una alerta para ver en la web de AESAN las marcas, los lotes y las fechas afectadas.</p>$alcance</div>
 <div class="buscar" role="search" hidden><label for="buscar">Buscar en esta lista</label><input id="buscar" type="search" placeholder="Queso, listeria, Francia…" autocomplete="off"></div>
 </div>
-<ul class="alertas">
 $alertas
-</ul>
-<p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Aquí solo están las más recientes: para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
-<p class="mas"><a href="$fuente">Ver alertas anteriores en AESAN</a></p>
+<p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
+<p class="mas"><a href="$fuente">Abrir el buscador de AESAN</a></p>
 </div></section>
 <section id="recibir" class="banda"><div class="ancho">
 <h2>Cómo recibir las alertas nuevas</h2>
@@ -79,7 +78,7 @@ $alertas
 <h2>Preguntas frecuentes</h2>
 <div class="preguntas">
 <div><h3>¿Qué hago si tengo el producto en casa?</h3><p>No lo consumas hasta comprobar la marca y el lote en la ficha de AESAN, y sigue lo que indique. Si ya lo has comido y te encuentras mal, acude a un centro de salud.</p></div>
-<div><h3>¿Están todas las alertas?</h3><p>No. Esta web enseña hasta $maximo, las más recientes desde que empezó a funcionar en diciembre de 2026. El histórico completo está en el <a href="$fuente">buscador de AESAN</a>.</p></div>
+<div><h3>¿Están todas las alertas?</h3><p>Están las publicadas desde $desde en las categorías que seguimos. Para cualquier otra, usa el <a href="$fuente">buscador de AESAN</a>.</p></div>
 <div><h3>¿Qué es una actualización?</h3><p>AESAN amplía o corrige algunas alertas, por ejemplo al añadir lotes o productos. Las que comparten referencia oficial aparecen juntas, como un mismo caso.</p></div>
 <div><h3>¿Es una web oficial?</h3><p>No. Es un proyecto independiente, sin relación con AESAN. Si algo no coincide, vale lo que diga la ficha oficial.</p></div>
 </div>

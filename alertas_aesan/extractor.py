@@ -18,6 +18,8 @@ MONTHS = {
     "noviembre": 11, "diciembre": 12,
 }
 
+MAX_HISTORY_PAGES = 100  # tope de seguridad: hoy el histórico son unas pocas páginas
+
 _ID_RE = re.compile(r"^/alertas/(\d{4}_[\w-]+)$")
 _DATE_RE = re.compile(r"(\d{1,2})\s+([A-Za-zÁÉÍÓÚáéíóú]+)\s+(\d{4})")
 
@@ -74,8 +76,9 @@ def fetch_category(
     session: requests.Session | None = None,
     timeout: int = 30,
     retry_pause: float = 60,
+    page: int = 1,
 ) -> list[Alert]:
-    """Descarga la primera página de la categoría.
+    """Descarga una página de la categoría; por defecto la primera, la única que se vigila.
 
     Si AESAN no responde, se reintenta una sola vez tras `retry_pause` segundos:
     un corte puntual de su web no debe dar una ejecución fallida. Si el segundo
@@ -85,7 +88,7 @@ def fetch_category(
     for attempt in (1, 2):
         try:
             response = http.get(
-                BASE_URL + SEARCH_PATH,
+                BASE_URL + SEARCH_PATH + (f"/{page}" if page > 1 else ""),
                 params={"type": CATEGORIES[category]},
                 headers={"User-Agent": USER_AGENT, "Accept-Language": "es-ES,es;q=0.9"},
                 timeout=timeout,
@@ -102,3 +105,25 @@ def fetch_category(
             f"El listado de '{category}' no tiene alertas: probablemente AESAN ha cambiado su web."
         )
     return alerts
+
+
+def fetch_history(
+    category: str, session: requests.Session | None = None, pause: float = 2
+) -> tuple[list[Alert], list[Alert]]:
+    """Recorre todas las páginas de la categoría. Devuelve (primera página, resto).
+
+    Solo para la carga puntual del histórico, nunca en la vigilancia periódica. Más allá de la
+    última página AESAN repite la última, así que se para al no encontrar nada nuevo.
+    """
+    http = session or requests.Session()
+    first = fetch_category(category, http)
+    seen = {a.id for a in first}
+    rest: list[Alert] = []
+    for page in range(2, MAX_HISTORY_PAGES + 1):
+        time.sleep(pause)
+        new = [a for a in fetch_category(category, http, page=page) if a.id not in seen]
+        if not new:
+            return first, rest
+        seen.update(a.id for a in new)
+        rest.extend(new)
+    raise ExtractionError(f"El histórico de '{category}' no se acaba tras {MAX_HISTORY_PAGES} páginas.")

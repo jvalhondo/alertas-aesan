@@ -1,5 +1,874 @@
 {
   "alerts": {
+    "2024_94": {
+      "category": "toda-la-poblacion",
+      "date": "2025-01-02",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2024_94",
+      "title": "Alerta por presencia de Delta-9-tetrahidrocannabinol en aceite de semillas de cáñamo procedente de Estados Unidos (Ref. ES2025/002)",
+      "url": "https://www.aesan.gob.es/alertas/2024_94"
+    },
+    "2025_05": {
+      "category": "toda-la-poblacion",
+      "date": "2025-01-31",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_05",
+      "title": "Alerta por posible presencia de Escherichia coli productor de toxina Shiga (STEC) en quesos procedentes de Francia. (Ref. ES2025/055)",
+      "url": "https://www.aesan.gob.es/alertas/2025_05"
+    },
+    "2025_06": {
+      "category": "toda-la-poblacion",
+      "date": "2025-02-06",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_06",
+      "title": "Alerta por posible presencia de Escherichia coli productor de toxina Shiga (STEC) en quesos procedentes de Francia. (Ref. ES2025/055)",
+      "url": "https://www.aesan.gob.es/alertas/2025_06"
+    },
+    "2025_13": {
+      "category": "toda-la-poblacion",
+      "date": "2025-03-21",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_13",
+      "title": "Alerta por presencia de Salmonella en torreznos procedentes de España. (Ref. ES2025/156)",
+      "url": "https://www.aesan.gob.es/alertas/2025_13"
+    },
+    "2025_13_Amp": {
+      "category": "toda-la-poblacion",
+      "date": "2025-03-25",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_13_Amp",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella en torreznos procedentes de España. (Ref. ES2025/156)",
+      "url": "https://www.aesan.gob.es/alertas/2025_13_Amp"
+    },
+    "2025_14_Amp": {
+      "category": "toda-la-poblacion",
+      "date": "2025-03-27",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_14_Amp",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella en torreznos procedentes de España. (Ref. ES2025/156)",
+      "url": "https://www.aesan.gob.es/alertas/2025_14_Amp"
+    },
+    "2025_15": {
+      "category": "toda-la-poblacion",
+      "date": "2025-03-31",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_15",
+      "title": "Alerta por posible presencia de fragmentos metálicos en chocolate procedente de Bélgica (Ref. ES2025/174)",
+      "url": "https://www.aesan.gob.es/alertas/2025_15"
+    },
+    "2025_16": {
+      "category": "toda-la-poblacion",
+      "date": "2025-04-04",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_16",
+      "title": "Alerta por presencia de fragmentos de piedras en chocolates procedentes de Bélgica (Ref. ES2025/181)",
+      "url": "https://www.aesan.gob.es/alertas/2025_16"
+    },
+    "2025_18": {
+      "category": "toda-la-poblacion",
+      "date": "2025-04-12",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_18",
+      "title": "Alerta por presencia de Listeria monocytogenes en boquerones en aceite y ajo procedentes de España. (Ref. ES2025/198)",
+      "url": "https://www.aesan.gob.es/alertas/2025_18"
+    },
+    "2025_20": {
+      "category": "toda-la-poblacion",
+      "date": "2025-04-16",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_20",
+      "title": "Alerta por presencia de Salmonella en burguer meat de pollo procedente de España (Ref. ES2025/205)",
+      "url": "https://www.aesan.gob.es/alertas/2025_20"
+    },
+    "2025_23": {
+      "category": "toda-la-poblacion",
+      "date": "2025-04-28",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_23",
+      "title": "Alerta por presencia de cuerpos extraños en varias conservas vegetales procedentes de Países Bajos (Ref. ES2025/227)",
+      "url": "https://www.aesan.gob.es/alertas/2025_23"
+    },
+    "2025_26": {
+      "category": "toda-la-poblacion",
+      "date": "2025-05-30",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_26",
+      "title": "Alerta por posible presencia de fragmentos de vidrio en el interior de botellas de vino procedentes de Francia (Ref. ES2025/292)",
+      "url": "https://www.aesan.gob.es/alertas/2025_26"
+    },
+    "2025_27": {
+      "category": "toda-la-poblacion",
+      "date": "2025-06-06",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_27",
+      "title": "Alerta por presencia de alcaloides tropánicos en harina sin gluten procedente de Italia (Ref. ES2025/312)",
+      "url": "https://www.aesan.gob.es/alertas/2025_27"
+    },
+    "2025_29": {
+      "category": "toda-la-poblacion",
+      "date": "2025-06-20",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_29",
+      "title": "Alerta por presencia de Salmonella en Fuet loncheado procedente de España. (Ref. ES2025/340)",
+      "url": "https://www.aesan.gob.es/alertas/2025_29"
+    },
+    "2025_29_Amp": {
+      "category": "toda-la-poblacion",
+      "date": "2025-06-23",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_29_Amp",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella en Fuet loncheado procedente de España. (Ref. ES2025/340)",
+      "url": "https://www.aesan.gob.es/alertas/2025_29_Amp"
+    },
+    "2025_33": {
+      "category": "toda-la-poblacion",
+      "date": "2025-07-04",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_33",
+      "title": "Alerta por presencia de tetrahidrocannabinol (THC) en gominolas procedentes de República Checa y Eslovaquia (Ref ES2025/375)",
+      "url": "https://www.aesan.gob.es/alertas/2025_33"
+    },
+    "2025_37": {
+      "category": "toda-la-poblacion",
+      "date": "2025-07-18",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_37",
+      "title": "Alerta por presencia de HHC y THC en productos de confitería procedentes de Países Bajos (Ref. ES2025/424)",
+      "url": "https://www.aesan.gob.es/alertas/2025_37"
+    },
+    "2025_39": {
+      "category": "toda-la-poblacion",
+      "date": "2025-08-01",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_39",
+      "title": "Alerta por presencia de Salmonella en fuet procedente de España. (Ref. ES2025/452)",
+      "url": "https://www.aesan.gob.es/alertas/2025_39"
+    },
+    "2025_43": {
+      "category": "toda-la-poblacion",
+      "date": "2025-08-14",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_43",
+      "title": "Alerta por presencia de Listeria monocytogenes en quesos procedentes de Francia. (Ref ES2025/483)",
+      "url": "https://www.aesan.gob.es/alertas/2025_43"
+    },
+    "2025_43_Amp": {
+      "category": "toda-la-poblacion",
+      "date": "2025-08-15",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_43_Amp",
+      "title": "Ampliación de información sobre la alerta por presencia de Listeria monocytogenes en quesos procedentes de Francia. (Ref ES2025/483)",
+      "url": "https://www.aesan.gob.es/alertas/2025_43_Amp"
+    },
+    "2025_44": {
+      "category": "toda-la-poblacion",
+      "date": "2025-08-25",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_44",
+      "title": "Alerta por posible presencia de partículas metálicas en galletas procedentes de España. (Ref. ES2025/507)",
+      "url": "https://www.aesan.gob.es/alertas/2025_44"
+    },
+    "2025_45": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-03",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_45",
+      "title": "Alerta por presencia de fragmentos metálicos en confit de hígado de ave al oporto procedente de Francia. (Ref. ES2025/571)",
+      "url": "https://www.aesan.gob.es/alertas/2025_45"
+    },
+    "2025_46": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-17",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_46",
+      "title": "Alerta por presencia de Listeria monocytogenes y Escherichia coli en queso de cabra procedente de España (Ref.ES2025/607)",
+      "url": "https://www.aesan.gob.es/alertas/2025_46"
+    },
+    "2025_47": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-18",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_47",
+      "title": "Alerta por presencia de Escherichia coli productor de toxina Shiga (STEC) en queso procedente de Francia. (Ref. ES2025/608)",
+      "url": "https://www.aesan.gob.es/alertas/2025_47"
+    },
+    "2025_49": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-23",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_49",
+      "title": "Alerta por presencia de Salmonella spp. en cúrcuma en polvo procedente de la India (Ref. ES2025/618)",
+      "url": "https://www.aesan.gob.es/alertas/2025_49"
+    },
+    "2025_50": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-24",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_50",
+      "title": "Alerta por presencia de alcaloides tropánicos en maíz para palomitas procedente de Argentina (Ref.ES2025/616)",
+      "url": "https://www.aesan.gob.es/alertas/2025_50"
+    },
+    "2025_51": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-24",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_51",
+      "title": "Alerta por presencia de HHC y THC en productos de confitería procedentes de República Checa (Ref. ES2025/624)",
+      "url": "https://www.aesan.gob.es/alertas/2025_51"
+    },
+    "2025_52": {
+      "category": "toda-la-poblacion",
+      "date": "2025-10-27",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_52",
+      "title": "Alerta por presencia de plásticos en gofre procedente de Bélgica (Ref. ES2025/622)",
+      "url": "https://www.aesan.gob.es/alertas/2025_52"
+    },
+    "2025_55": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-07",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_55",
+      "title": "Alerta por presencia de Listeria monocytogenes en producto cárnico procedente de España (Ref. ES2025/648)",
+      "url": "https://www.aesan.gob.es/alertas/2025_55"
+    },
+    "2025_55_Amp": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-17",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_55_Amp",
+      "title": "Ampliación de información sobre la alerta por presencia de Listeria monocytogenes en producto cárnico procedente de España (Ref. ES2025/648)",
+      "url": "https://www.aesan.gob.es/alertas/2025_55_Amp"
+    },
+    "2025_56": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-13",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_56",
+      "title": "Alerta por presencia de Listeria monocytogenes en queso mezcla madurado elaborado con leche cruda de oveja y vaca, procedente de España (Ref. ES2025/658)",
+      "url": "https://www.aesan.gob.es/alertas/2025_56"
+    },
+    "2025_56_Correc": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-14",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_56_Correc",
+      "title": "Corrección de errores sobre la alerta por presencia de Listeria monocytogenes en queso mezcla madurado elaborado con leche cruda de oveja y vaca, procedente de España (Ref. ES2025/658)",
+      "url": "https://www.aesan.gob.es/alertas/2025_56_Correc"
+    },
+    "2025_57": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-14",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_57",
+      "title": "Alerta por presencia de toxina estafilocócica en queso de cabrales procedente de España. (Ref ES2025/663)",
+      "url": "https://www.aesan.gob.es/alertas/2025_57"
+    },
+    "2025_59": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-26",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_59",
+      "title": "Alerta por presencia de piezas de metal y caucho en sopa deshidratada procedente de Rumanía. (Ref. ES2025/650)",
+      "url": "https://www.aesan.gob.es/alertas/2025_59"
+    },
+    "2025_60": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-27",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_60",
+      "title": "Alerta por presencia de Pseudomonas aeruginosa en agua mineral natural procedente de España (Ref. ES2025/683)",
+      "url": "https://www.aesan.gob.es/alertas/2025_60"
+    },
+    "2025_60_amp": {
+      "category": "toda-la-poblacion",
+      "date": "2025-12-03",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_60_amp",
+      "title": "Ampliación de información sobre la alerta por presencia de Pseudomonas aeruginosa en agua mineral natural procedente de España (Ref. ES2025/683)",
+      "url": "https://www.aesan.gob.es/alertas/2025_60_amp"
+    },
+    "2025_61": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-28",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_61",
+      "title": "Alerta por presencia de Salmonella en preparado de carne burger meat de pollo procedente de España (Ref. ES2025/685)",
+      "url": "https://www.aesan.gob.es/alertas/2025_61"
+    },
+    "2025_62": {
+      "category": "toda-la-poblacion",
+      "date": "2025-11-28",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_62",
+      "title": "Alerta por posible presencia de partículas metálicas en bocaditos procedentes de España (Ref. ES2025/692)",
+      "url": "https://www.aesan.gob.es/alertas/2025_62"
+    },
+    "2025_64": {
+      "category": "toda-la-poblacion",
+      "date": "2025-12-12",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_64",
+      "title": "Alerta por posible presencia de Bacillus cereus en leche para lactantes en polvo procedente de Países Bajos (Ref:ES2025/723)",
+      "url": "https://www.aesan.gob.es/alertas/2025_64"
+    },
+    "2025_64_amp": {
+      "category": "toda-la-poblacion",
+      "date": "2026-01-05",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2025_64_amp",
+      "title": "Ampliación de información sobre la alerta por posible presencia de Bacillus cereus en leche en polvo para lactantes procedente de Países Bajos (Ref:ES2025/723)",
+      "url": "https://www.aesan.gob.es/alertas/2025_64_amp"
+    },
+    "2026_01": {
+      "category": "toda-la-poblacion",
+      "date": "2026-01-05",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_01",
+      "title": "Alerta por presencia de histamina en pasta de anchoas procedente de Italia. (Ref. ES2026/008)",
+      "url": "https://www.aesan.gob.es/alertas/2026_01"
+    },
+    "2026_02": {
+      "category": "toda-la-poblacion",
+      "date": "2026-01-10",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_02",
+      "title": "Alerta por presencia de fragmentos del molde de fabricación en pandoro procedente de Italia (Ref ES2026/017)",
+      "url": "https://www.aesan.gob.es/alertas/2026_02"
+    },
+    "2026_03": {
+      "category": "toda-la-poblacion",
+      "date": "2026-01-22",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_03",
+      "title": "Alerta por posible presencia de cereulida en fórmulas infantiles procedentes de Francia (Ref ES2026/039)",
+      "url": "https://www.aesan.gob.es/alertas/2026_03"
+    },
+    "2026_04": {
+      "category": "toda-la-poblacion",
+      "date": "2026-01-24",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_04",
+      "title": "Alerta por posible presencia de cereulida en fórmula infantil procedente de Irlanda (Ref ES2026/043)",
+      "url": "https://www.aesan.gob.es/alertas/2026_04"
+    },
+    "2026_04_amp": {
+      "category": "toda-la-poblacion",
+      "date": "2026-02-06",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_04_amp",
+      "title": "Ampliación de información sobre la alerta por posible presencia de cereulida en fórmulas infantiles procedentes de Irlanda (Ref ES2026/043)",
+      "url": "https://www.aesan.gob.es/alertas/2026_04_amp"
+    },
+    "2026_05": {
+      "category": "toda-la-poblacion",
+      "date": "2026-02-04",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_05",
+      "title": "Alerta por posible presencia de cereulida en fórmulas infantiles procedentes de Francia (Ref. ES2026/053)",
+      "url": "https://www.aesan.gob.es/alertas/2026_05"
+    },
+    "2026_06": {
+      "category": "toda-la-poblacion",
+      "date": "2026-02-11",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_06",
+      "title": "Alerta por posible presencia de fragmentos de plástico en burger meat procedente de España (Ref. ES2026/067)",
+      "url": "https://www.aesan.gob.es/alertas/2026_06"
+    },
+    "2026_12": {
+      "category": "toda-la-poblacion",
+      "date": "2026-02-22",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_12",
+      "title": "Alerta por riesgo de asfixia en gominolas procedentes de Japón a través de Países Bajos (Ref ES2026/087)",
+      "url": "https://www.aesan.gob.es/alertas/2026_12"
+    },
+    "2026_13": {
+      "category": "toda-la-poblacion",
+      "date": "2026-02-23",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_13",
+      "title": "Alerta por posible presencia de cuerpos extraños (astillas de madera) en queso rallado procedente de España (Ref. ES2026/089)",
+      "url": "https://www.aesan.gob.es/alertas/2026_13"
+    },
+    "2026_18": {
+      "category": "toda-la-poblacion",
+      "date": "2026-03-17",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_18",
+      "title": "Alerta por presencia de Salmonella en Burkebab (burger de pollo) procedente de España. (Ref. ES2026/136)",
+      "url": "https://www.aesan.gob.es/alertas/2026_18"
+    },
+    "2026_22": {
+      "category": "toda-la-poblacion",
+      "date": "2026-03-24",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_22",
+      "title": "Alerta por presencia de Salmonella en longaniza de payés loncheada procedente de España. (Ref.ES2026/118)",
+      "url": "https://www.aesan.gob.es/alertas/2026_22"
+    },
+    "2026_24": {
+      "category": "toda-la-poblacion",
+      "date": "2026-03-26",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_24",
+      "title": "Alerta por presencia de Escherichia coli productora de toxinas Shiga (STEC) en queso Camembert procedente de Francia (Ref. ES2026/161)",
+      "url": "https://www.aesan.gob.es/alertas/2026_24"
+    },
+    "2026_25": {
+      "category": "toda-la-poblacion",
+      "date": "2026-03-31",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_25",
+      "title": "Alerta por presencia de Listeria monocytogenes en salmón ahumado procedente de España (Ref ES2026/177)",
+      "url": "https://www.aesan.gob.es/alertas/2026_25"
+    },
+    "2026_26": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-01",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_26",
+      "title": "Ampliación de la alerta por presencia de Listeria monocytogenes en salmón ahumado procedente de España (Ref ES2026/177)",
+      "url": "https://www.aesan.gob.es/alertas/2026_26"
+    },
+    "2026_26_amp": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-02",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_26_amp",
+      "title": "Ampliación de la alerta por presencia de Listeria monocytogenes en salmón ahumado procedente de España (Ref ES2026/177)",
+      "url": "https://www.aesan.gob.es/alertas/2026_26_amp"
+    },
+    "2026_27": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-01",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_27",
+      "title": "Alerta por presencia de Listeria monocytogenes en salmón ahumado procedente de España (Ref. ES2026/180)",
+      "url": "https://www.aesan.gob.es/alertas/2026_27"
+    },
+    "2026_31": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-15",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_31",
+      "title": "Alerta por presencia de Listeria monocytogenes en salmón ahumado noruego con pistacho procedente de Italia (Ref. ES2026/208)",
+      "url": "https://www.aesan.gob.es/alertas/2026_31"
+    },
+    "2026_33": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-28",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33",
+      "title": "Alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33"
+    },
+    "2026_33_ampliacion": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-30",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion"
+    },
+    "2026_33_ampliacion_2": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-22",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion_2",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion_2"
+    },
+    "2026_33_ampliacion_3": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-25",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion_3",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion_3"
+    },
+    "2026_33_ampliacion_4": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-27",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion_4",
+      "title": "Corrección de errores sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion_4"
+    },
+    "2026_33_ampliacion_5": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-19",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion_5",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion_5"
+    },
+    "2026_33_ampliacion_6": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-25",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion_6",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion_6"
+    },
+    "2026_33_ampliacion_7": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-29",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_33_ampliacion_7",
+      "title": "Ampliación de información sobre la alerta por presencia de Salmonella spp. en moringa ecológica procedente de Alemania (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_33_ampliacion_7"
+    },
+    "2026_34": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-30",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_34",
+      "title": "Alerta por presencia de Salmonella spp. en brotes germinados procedentes de España. (Ref. ES2026/252)",
+      "url": "https://www.aesan.gob.es/alertas/2026_34"
+    },
+    "2026_35": {
+      "category": "toda-la-poblacion",
+      "date": "2026-04-30",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_35",
+      "title": "Alerta por presencia de Salmonella spp. en batido proteico vegano en polvo procedente de España (Ref. ES2026/240)",
+      "url": "https://www.aesan.gob.es/alertas/2026_35"
+    },
+    "2026_38": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-12",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_38",
+      "title": "Alerta por presencia de Listeria monocytogenes en queso fresco de vaca procedente de España (Ref. ES2026/271)",
+      "url": "https://www.aesan.gob.es/alertas/2026_38"
+    },
+    "2026_38_Ampliacion": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-15",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_38_Ampliacion",
+      "title": "Ampliación de información sobre la alerta por presencia de Listeria monocytogenes en queso fresco de vaca procedente de España (Ref. ES2026/271)",
+      "url": "https://www.aesan.gob.es/alertas/2026_38_Ampliacion"
+    },
+    "2026_38_Ampliacion_2": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-15",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_38_Ampliacion_2",
+      "title": "Ampliación de información sobre la alerta por presencia de Listeria monocytogenes en queso fresco de vaca procedente de España (Ref. ES2026/271)",
+      "url": "https://www.aesan.gob.es/alertas/2026_38_Ampliacion_2"
+    },
+    "2026_38_Ampliacion_3": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-19",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_38_Ampliacion_3",
+      "title": "Ampliación de información sobre la alerta por presencia de Listeria monocytogenes en queso fresco de vaca procedente de España (Ref. ES2026/271)",
+      "url": "https://www.aesan.gob.es/alertas/2026_38_Ampliacion_3"
+    },
+    "2026_42": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-29",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_42",
+      "title": "Alerta por presencia de Listeria monocytogenes en queso fresco de vaca procedente de España (Ref. ES2026/322)",
+      "url": "https://www.aesan.gob.es/alertas/2026_42"
+    },
+    "2026_43": {
+      "category": "toda-la-poblacion",
+      "date": "2026-05-30",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_43",
+      "title": "Alerta por posible presencia de partículas de aluminio en cereales para el desayuno con chocolate procedentes de Portugal. (Ref. ES2026/323)",
+      "url": "https://www.aesan.gob.es/alertas/2026_43"
+    },
+    "2026_44": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-02",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_44",
+      "title": "Alerta por presencia de Listeria monocytogenes en queso fresco de vaca procedente de España (Ref. ES2026/300)",
+      "url": "https://www.aesan.gob.es/alertas/2026_44"
+    },
+    "2026_47": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-15",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_47",
+      "title": "Alerta por presencia de ácido cianhídrico en semillas de lino procedentes de La India (Ref. ES2026/349)",
+      "url": "https://www.aesan.gob.es/alertas/2026_47"
+    },
+    "2026_48": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-15",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_48",
+      "title": "Alerta por presencia de Listeria monocytogenes en bloc de foie gras de pato procedente de Bulgaria (Ref. ES2026/350)",
+      "url": "https://www.aesan.gob.es/alertas/2026_48"
+    },
+    "2026_51": {
+      "category": "toda-la-poblacion",
+      "date": "2026-06-23",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_51",
+      "title": "Alerta por presencia de Salmonella en fuet procedente de España. (Ref.ES2026/369)",
+      "url": "https://www.aesan.gob.es/alertas/2026_51"
+    },
+    "2026_53": {
+      "category": "toda-la-poblacion",
+      "date": "2026-07-03",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_53",
+      "title": "Alerta por presencia de Listeria monocytogenes en bacalao en aceite de girasol procedente de España (Ref. ES2026/406)",
+      "url": "https://www.aesan.gob.es/alertas/2026_53"
+    },
+    "2026_55": {
+      "category": "toda-la-poblacion",
+      "date": "2026-07-29",
+      "delivered": {
+        "historico": "2026-12-22T12:46:13+00:00"
+      },
+      "first_seen": "2026-12-22T12:46:13+00:00",
+      "id": "2026_55",
+      "title": "Alerta por presencia de Salmonella spp. en salchichón procedente de España (Ref. ES2026/469)",
+      "url": "https://www.aesan.gob.es/alertas/2026_55"
+    },
     "2026_55_ampliacion_1": {
       "category": "toda-la-poblacion",
       "date": "2026-07-31",

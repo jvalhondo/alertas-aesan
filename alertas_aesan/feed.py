@@ -23,12 +23,13 @@ import xml.etree.ElementTree as ET
 
 from .config import CATEGORY_LABELS
 from .models import Alert
-from .state import State
+from .state import HISTORY, State
 
 ATOM_NS = "http://www.w3.org/2005/Atom"
 FEED_TITLE = "Alertas alimentarias AESAN"
 FEED_SUBTITLE = "Alertas publicadas por la Agencia Española de Seguridad Alimentaria y Nutrición (no oficial)."
-MAX_ENTRIES = 50
+MAX_ENTRIES = 50  # solo del feed; la web enseña todo el estado
+RECENT_ROWS = 20  # filas de la web a la vista; el resto va en un desplegable
 SOURCE_URL = "https://www.aesan.gob.es/alertas/buscador-alertas"
 REPO_URL = "https://github.com/jvalhondo/alertas-aesan"
 
@@ -52,10 +53,23 @@ KEYWORDS = [
 ]
 
 
-def entries(state: State, limit: int = MAX_ENTRIES) -> list[dict]:
-    """Alertas del estado, de la más reciente a la más antigua."""
-    ordered = sorted(state.alerts.values(), key=lambda e: (e["date"], e["first_seen"], e["id"]), reverse=True)
-    return ordered[:limit]
+MONTHS = (
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+
+
+def entries(state: State) -> list[dict]:
+    """Todas las alertas del estado, de la más reciente a la más antigua."""
+    return sorted(state.alerts.values(), key=lambda e: (e["date"], e["first_seen"], e["id"]), reverse=True)
+
+
+def feed_entries(state: State) -> list[dict]:
+    """Las que salen en el feed: las más recientes, sin el histórico cargado después.
+
+    Un lector RSS marca como nueva cualquier entrada que no conozca, por antigua que sea su fecha.
+    """
+    return [e for e in entries(state) if HISTORY not in e["delivered"]][:MAX_ENTRIES]
 
 
 def cases(state: State) -> dict[str, list[dict]]:
@@ -88,15 +102,9 @@ def _previous(entry: dict, grouped: dict[str, list[dict]]) -> list[Alert]:
 
 
 def fingerprint(state: State) -> str:
-    """Cambia solo si cambia algo que se ve en el feed (no con last_run ni con las entregas)."""
+    """Cambia solo si cambia algo que se ve en el feed o en la web (no con last_run ni con las entregas)."""
     fields = ("id", "category", "title", "date", "url", "first_seen")
-    shown = entries(state)
-    ids = {e["id"] for e in shown}
-    # La web también enseña las alertas antiguas de un caso que sigue visible.
-    for group in cases(state).values():
-        if any(e["id"] in ids for e in group):
-            shown += [e for e in group if e["id"] not in ids]
-    data = [{k: e[k] for k in fields} for e in shown]
+    data = [{k: e[k] for k in fields} for e in entries(state)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -119,7 +127,7 @@ def _ddmmyyyy(date: str) -> str:
 
 def build_atom(state: State, base_url: str) -> bytes:
     base_url = base_url.rstrip("/") + "/"
-    items = entries(state)
+    items = feed_entries(state)
     grouped = cases(state)
     ET.register_namespace("", ATOM_NS)
 
@@ -174,7 +182,7 @@ def _related_html(summary: str, reference: str, previous: list[Alert]) -> str:
 
 def _last_updated(state: State) -> str:
     """Fecha de la alerta vista más recientemente; estable entre ejecuciones sin alertas nuevas."""
-    return max((_updated(e) for e in entries(state)), default="1970-01-01T00:00:00Z")
+    return max((_updated(e) for e in feed_entries(state)), default="1970-01-01T00:00:00Z")
 
 
 def _json_ld(base_url: str, updated: str) -> str:
@@ -243,7 +251,7 @@ def _row(alert: Alert, in_case: bool = False) -> str:
 
 def _latest(state: State) -> str:
     """Franja con la alerta más reciente, debajo de la portada."""
-    latest = entries(state, limit=1)
+    latest = entries(state)[:1]
     if not latest:
         return ""
     alert = Alert.from_dict(latest[0])
@@ -271,6 +279,31 @@ def _scope(state: State) -> str:
     )
 
 
+def _since(state: State) -> str:
+    """Mes de la alerta más antigua, p. ej. "enero de 2025"."""
+    if not state.alerts:
+        return "que empezó a funcionar"
+    date = entries(state)[-1]["date"]
+    return f"{MONTHS[int(date[5:7]) - 1]} de {date[:4]}"
+
+
+def _summary(state: State) -> str:
+    total = len(state.alerts)
+    return f"<p>{total} alertas desde {_since(state)}.</p>" if total > 1 else ""
+
+
+def _list_html(rows: list[str]) -> str:
+    """Lista de alertas; las antiguas, en un desplegable que funciona sin JavaScript."""
+    recent = "\n".join(rows[:RECENT_ROWS]) or "<li>Aún no hay alertas.</li>"
+    result = f'<ul class="alertas">\n{recent}\n</ul>'
+    if older := "\n".join(rows[RECENT_ROWS:]):
+        result += (
+            '\n<details class="anteriores"><summary><span class="boton claro">Ver alertas anteriores</span></summary>'
+            f'\n<ul class="alertas">\n{older}\n</ul></details>'
+        )
+    return result
+
+
 def _web(name: str) -> str:
     with open(os.path.join(WEB_DIR, name), encoding="utf-8") as fh:
         return fh.read()
@@ -289,7 +322,9 @@ def build_index(state: State, base_url: str) -> str:
             rows.append(_row(alert))
         elif alert.reference not in done:
             done.add(alert.reference)
-            inner = "\n".join(_row(Alert.from_dict(e), in_case=True) for e in reversed(group))
+            # Por fecha, no por first_seen: las del histórico se cargaron después que otras más recientes.
+            by_date = sorted(group, key=lambda e: (e["date"], Alert.from_dict(e).is_update, e["first_seen"], e["id"]))
+            inner = "\n".join(_row(Alert.from_dict(e), in_case=True) for e in reversed(by_date))
             rows.append(
                 f'<li class="case"><p>Caso {alert.reference} · {len(group)} alertas relacionadas</p>\n'
                 f"<ul>\n{inner}\n</ul></li>"
@@ -311,9 +346,10 @@ def build_index(state: State, base_url: str) -> str:
         guion=_web("guion.js"),
         ilustracion=_web("productos.svg"),
         ultima=_latest(state),
-        alertas="\n".join(rows) or "<li>Aún no hay alertas.</li>",
+        alertas=_list_html(rows),
+        resumen=_summary(state),
         alcance=_scope(state),
-        maximo=MAX_ENTRIES,
+        desde=_since(state),
     )
 
 
@@ -321,7 +357,7 @@ def build_llms_txt(state: State, base_url: str) -> str:
     """Resumen en Markdown para agentes de IA (convención llms.txt, https://llmstxt.org/)."""
     base_url = base_url.rstrip("/") + "/"
     latest = []
-    for entry in entries(state, limit=10):
+    for entry in entries(state)[:10]:
         alert = Alert.from_dict(entry)
         latest.append(f"- [{alert.title}]({alert.url}): {_kind(alert)}, {alert.date}")
     latest_md = "\n".join(latest) or "- Aún no hay alertas."
@@ -336,7 +372,7 @@ No es una fuente oficial: ante cualquier duda, prevalece la ficha de AESAN enlaz
 ## Cómo usarlo
 
 - [Feed Atom]({base_url}feed.xml): las {MAX_ENTRIES} alertas más recientes, de la más nueva a la más antigua. Cada entrada tiene título, fecha de publicación (`published`, solo el día), momento en que se detectó (`updated`), categoría y enlace a la ficha oficial. El `id` de cada entrada es la URL de la ficha.
-- [Historial web]({base_url}): la misma información en HTML.
+- [Historial web]({base_url}): todas las alertas guardadas, también las anteriores al feed, en HTML.
 - [Código fuente]({REPO_URL}): Python, GitHub Actions y GitHub Pages. Se puede desplegar una copia propia con avisos por ntfy.
 
 Las ampliaciones y correcciones de alertas anteriores son entradas propias, con su propia ficha. Las alertas de un mismo caso comparten la referencia oficial del título (p. ej. `ES2026/711`): cada entrada enlaza a las anteriores de su caso con `link rel="related"`. Un caso puede abarcar varios productos.
@@ -388,7 +424,7 @@ def main() -> None:
         print(fingerprint(state))
         return
     write_site(state, args.out, args.base_url)
-    print(f"Feed con {len(entries(state))} alertas en {args.out}/")
+    print(f"Feed con {len(feed_entries(state))} alertas y web con {len(entries(state))} en {args.out}/")
 
 
 if __name__ == "__main__":

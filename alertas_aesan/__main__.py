@@ -3,6 +3,7 @@
     python -m alertas_aesan          # todo en uno (Docker, cron propio)
     python -m alertas_aesan buscar   # solo lee AESAN y guarda las nuevas en el estado
     python -m alertas_aesan enviar   # solo envía lo pendiente del estado a los canales
+    python -m alertas_aesan historico  # carga puntual de las alertas antiguas, sin enviarlas
 """
 
 from __future__ import annotations
@@ -16,9 +17,9 @@ import requests
 from .channels import Channel, NtfyChannel
 from .config import Settings
 from .distributor import distribute
-from .extractor import ExtractionError, fetch_category
+from .extractor import ExtractionError, fetch_category, fetch_history
 from .monitor import heartbeat, ops_alert
-from .state import BOOTSTRAP, State, now_iso
+from .state import BOOTSTRAP, HISTORY, State, now_iso
 
 log = logging.getLogger("alertas_aesan")
 
@@ -58,6 +59,29 @@ def extract(settings: Settings, session: requests.Session | None = None) -> list
     return errors
 
 
+def load_history(settings: Settings, session: requests.Session | None = None) -> list[str]:
+    """Añade al estado las alertas antiguas que aún ofrece AESAN, sin enviarlas. Devuelve los errores."""
+    state = State.load(settings.state_path)
+    watched = {e["category"] for e in state.alerts.values()}
+    seen_at = now_iso()
+    errors: list[str] = []
+    for category in settings.categories:
+        try:
+            first, rest = fetch_history(category, session)
+        except ExtractionError as exc:
+            errors.append(str(exc))
+            continue
+        # Si la categoría ya se vigila, lo nuevo de la primera página es de `buscar`: hay que avisar de ello.
+        candidates = rest if category in watched else first + rest
+        old = [a for a in candidates if not state.knows(a.id)]
+        for alert in old:
+            state.add(alert, {HISTORY: seen_at}, first_seen=seen_at)
+        log.info("Histórico de '%s': %d leídas, %d añadidas", category, len(first) + len(rest), len(old))
+    state.prune(settings.max_alerts_kept)
+    state.save()
+    return errors
+
+
 def send(settings: Settings) -> list[str]:
     """Envía a cada canal lo que tenga pendiente en el estado. Devuelve los errores."""
     channels = build_channels(settings)
@@ -90,6 +114,7 @@ COMMANDS = {
     "todo": run,
     "buscar": lambda s: report(s, extract(s)),
     "enviar": lambda s: report(s, send(s)),
+    "historico": lambda s: report(s, load_history(s)),
 }
 
 

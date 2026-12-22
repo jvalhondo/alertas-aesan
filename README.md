@@ -14,7 +14,7 @@
 
 Añade `https://jvalhondo.github.io/alertas-aesan/feed.xml` a cualquier lector de feeds: Feedly, Inoreader, NetNewsWire, Thunderbird… o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes, cada una con su fecha, su categoría y el enlace a la ficha oficial en AESAN.
 
-Si solo quieres consultarlas, están en <https://jvalhondo.github.io/alertas-aesan/>, con un buscador y los pasos para suscribirse.
+Si solo quieres consultarlas, están todas las guardadas (desde enero de 2025) en <https://jvalhondo.github.io/alertas-aesan/>, con un buscador y los pasos para suscribirse.
 
 ### Avisos en el móvil con ntfy (tema privado)
 
@@ -93,6 +93,7 @@ pytest
 NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan          # buscar y enviar
 NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan buscar   # o por separado: buscar…
 NTFY_TOPIC=mi-tema-secreto python -m alertas_aesan enviar   # …y enviar lo pendiente
+python -m alertas_aesan historico          # carga puntual del histórico, sin enviar nada
 python -m alertas_aesan.feed --out _site   # genera el feed y la página en _site/
 ```
 
@@ -129,8 +130,9 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 ### Tareas habituales
 
 - **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
-- **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarán todas en la siguiente ejecución.
-- **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca todo lo existente como visto sin enviar nada.
+- **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarían todas en la siguiente ejecución. Para evitarlo, carga antes su histórico (tarea siguiente).
+- **Cargar las alertas antiguas de una categoría**: `CATEGORIES=alergias python -m alertas_aesan historico` en local, y sube el `data/state.json` resultante. Recorre todas las páginas del buscador una sola vez y añade lo que falte: sale en la web, pero no se envía a los canales ni entra en el feed, para que los lectores no lo marquen como nuevo. El histórico de «toda la población» se cargó en diciembre de 2026 (AESAN solo ofrece desde enero de 2025). Se guardan hasta 500 alertas (`max_alerts_kept`); a partir de ahí se borran las más antiguas.
+- **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca lo de la primera página como visto sin enviar nada. Para recuperar el resto, carga el histórico.
 - **Publicar la web tras cambiar `feed.py` o `alertas_aesan/web/`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**.
 - **Renovar el token de cron-job.org** (caduca hacia diciembre de 2027; GitHub avisa por email unos días antes):
   1. En GitHub, **Settings (de tu cuenta) → Developer settings → Personal access tokens → Fine-grained tokens**. Abre el token actual y pulsa **Regenerate token**, o crea uno nuevo con *Repository access: Only select repositories → alertas-aesan*, permiso **Actions: Read and write** y caducidad de un año.
