@@ -29,7 +29,7 @@ El proyecto también manda cada alerta nueva como notificación a un tema de [nt
 
 Cada aviso lleva el título de la alerta, la fecha y un botón para abrir la ficha completa en AESAN. La app guarda el historial de avisos recibidos.
 
-Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que notifique las entradas nuevas. La web recomienda [Feeder](https://feeder.co) porque su plan gratuito incluye avisos en el móvil. No enlaza a Feedly: en diciembre de 2026 su enlace directo respondía «Feed not found» con este feed.
+Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que notifique las entradas nuevas. Según la app y el móvil, esos avisos pueden retrasarse o no llegar. La web lista varios lectores sin recomendar ninguno; Feedly no está porque en diciembre de 2026 su enlace directo respondía «Feed not found» con este feed.
 
 ### Para agentes de IA y programas
 

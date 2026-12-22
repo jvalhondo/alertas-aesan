@@ -89,7 +89,8 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .pasos { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; }
 .pasos .i { font-size: 1.5rem; margin-bottom: .5rem; }
 .pasos p { margin-top: .4rem; }
-#rss > .ancho > .nota { margin-top: 2rem; max-width: 46rem; }
+.pasos ul { margin-top: .4rem; padding-left: 1.2rem; }
+#rss > .ancho > .nota { margin-top: 2rem; max-width: 46rem; color: inherit; font-size: 1rem; }
 .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem 4rem; align-items: start; }
 .grande { font-size: 1.8rem; margin-bottom: .5rem; }
 .lista { padding-left: 1.3rem; margin-top: .75rem; display: grid; gap: .6rem; }
