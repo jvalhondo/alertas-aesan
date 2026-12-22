@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 
 from .models import Alert
 
-BOOTSTRAP = "bootstrap"
+# Marcas de `delivered` que no son canales: la alerta no se envía a ninguno.
+BOOTSTRAP = "bootstrap"  # ya estaba publicada en el primer arranque
+HISTORY = "historico"  # cargada después con el comando `historico`; tampoco sale en el feed
 
 
 def now_iso() -> str:
@@ -60,7 +62,7 @@ class State:
         cutoff = datetime.now(timezone.utc).timestamp() - retry_days * 86400
         result = []
         for entry in self.alerts.values():
-            if channel in entry["delivered"] or BOOTSTRAP in entry["delivered"]:
+            if entry["delivered"].keys() & {channel, BOOTSTRAP, HISTORY}:
                 continue
             if datetime.fromisoformat(entry["first_seen"]).timestamp() < cutoff:
                 continue

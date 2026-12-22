@@ -124,3 +124,61 @@ def test_buscar_and_enviar_separately(tmp_path, listing_html, monkeypatch):
     assert send(s) == []
     assert len(sent) == 1 and sent[0]["click"].endswith("/alertas/2026_94")
     assert send(s) == [] and len(sent) == 1, "lo ya enviado queda marcado y no se repite"
+
+
+def page_html(*ids):
+    cards = "".join(
+        f'<a class="seeMoreCard" href="/alertas/{i}"><span class="seeMoreCard-heading__value">3 enero 2025</span>'
+        f'<span class="seeMoreCard__text">Alerta {i}</span></a>' for i in ids
+    )
+    return f"<html>{cards}</html>"
+
+
+class PagedSession:
+    """Como AESAN: más allá de la última página repite la última."""
+
+    def __init__(self, *pages):
+        self.pages = pages
+
+    def get(self, url, **kwargs):
+        last = url.rsplit("/", 1)[1]
+        page = int(last) if last.isdigit() else 1
+        return FakeResponse(self.pages[min(page, len(self.pages)) - 1])
+
+
+def test_history_is_loaded_without_sending(tmp_path, monkeypatch):
+    from alertas_aesan.__main__ import extract, load_history, send
+
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    monkeypatch.setattr("alertas_aesan.extractor.time.sleep", lambda s: None)
+    s = settings(tmp_path)
+    run(s, FakeSession(page_html("2025_9")))
+
+    # Mientras tanto AESAN publica la 2025_10: es nueva y de ella sí hay que avisar.
+    aesan = PagedSession(page_html("2025_10", "2025_9"), page_html("2025_8", "2025_7"), page_html("2025_6"))
+    assert load_history(s, aesan) == []
+    state = json.loads((tmp_path / "state.json").read_text())["alerts"]
+    assert set(state) == {"2025_9", "2025_8", "2025_7", "2025_6"}
+    assert list(state["2025_6"]["delivered"]) == ["historico"]
+    assert send(s) == [] and sent == []
+
+    before = (tmp_path / "state.json").read_bytes()
+    load_history(s, aesan)
+    assert (tmp_path / "state.json").read_bytes() == before, "repetir la carga no cambia nada"
+
+    extract(s, aesan)
+    send(s)
+    assert [p["click"].rsplit("/", 1)[1] for p in sent] == ["2025_10"]
+
+
+def test_history_of_a_new_category_includes_first_page(tmp_path, monkeypatch):
+    from alertas_aesan.__main__ import load_history
+
+    monkeypatch.setattr("alertas_aesan.extractor.time.sleep", lambda s: None)
+    s = settings(tmp_path)
+    run(s, FakeSession(page_html("2025_9")))
+    s.categories = ["alergias"]
+    load_history(s, PagedSession(page_html("2025_5"), page_html("2025_4")))
+    state = json.loads((tmp_path / "state.json").read_text())["alerts"]
+    assert set(state) == {"2025_9", "2025_5", "2025_4"}

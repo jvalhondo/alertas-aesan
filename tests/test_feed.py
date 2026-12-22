@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from alertas_aesan.feed import ATOM_NS, MAX_ENTRIES, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, split_title, write_site
+from alertas_aesan.feed import ATOM_NS, MAX_ENTRIES, RECENT_ROWS, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, split_title, write_site
 from alertas_aesan.models import Alert
 from alertas_aesan.state import State
 
@@ -206,3 +206,32 @@ def test_index_says_which_categories_are_missing(tmp_path):
     for category in ("alergias", "complementos"):
         state.add(Alert(category, category, "Otra alerta", "2026-12-19", f"https://www.aesan.gob.es/alertas/{category}"))
     assert "No están las que" not in build_index(state, BASE)
+
+
+def test_history_is_on_the_web_but_not_in_the_feed(tmp_path):
+    state = make_case_state(tmp_path)
+    before = build_atom(state, BASE)
+    # La alerta original, más antigua, se carga después que sus ampliaciones
+    state.add(Alert("2026_85", "toda-la-poblacion", "Alerta en huevos (Ref. ES2026/711)", "2026-01-10",
+                    "https://www.aesan.gob.es/alertas/2026_85"),
+              {"historico": "2026-12-22T10:00:00+00:00"}, first_seen="2026-12-22T10:00:00+00:00")
+    assert build_atom(state, BASE) == before, "las entradas publicadas no cambian ni aparecen nuevas"
+    page = build_index(state, BASE)
+    order = re.findall(r'<h3><a href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
+    assert order == ["2026_88", "2026_86", "2026_87", "2026_85"]
+    assert "4 alertas desde enero de 2026" in page
+    # Una ampliación futura sí enlaza con ella
+    add_case(state, "2026_99_amp", "Ampliación de información en huevos", "2026-12-23", "2026-12-23T10:00:00+00:00")
+    assert "2026_85" in related(atom_entries(state)["2026_99_amp"])
+
+
+def test_index_shows_everything_and_folds_the_old_ones(tmp_path):
+    state = State(str(tmp_path / "state.json"))
+    assert "<details" not in build_index(state, BASE)
+    for i in range(MAX_ENTRIES + 10):
+        add_case(state, f"2027_{i}", "Otra alerta", "2027-01-10", "2027-01-10T10:00:00+00:00", f"ES2027/{i}")
+    page = build_index(state, BASE)
+    assert page.count('<article class="alerta">') == MAX_ENTRIES + 10
+    recent, older = page.split("<details")
+    assert recent.count('<article class="alerta">') == RECENT_ROWS
+    assert len(atom_entries(state)) == MAX_ENTRIES

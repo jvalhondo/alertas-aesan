@@ -6,8 +6,17 @@
   const buscador = document.querySelector(".buscar");
   const vacio = document.querySelector("#sin-resultados");
   buscador.hidden = alertas.length === 0;
+  const anteriores = document.querySelector(".anteriores");
+  let buscando = false;
+  let abiertas = false; // cómo tenía el desplegable antes de buscar
   const filtrar = () => {
     const palabras = sinTildes(buscador.querySelector("input").value).split(/\s+/).filter(Boolean);
+    if (anteriores && buscando !== palabras.length > 0) {
+      buscando = !buscando;
+      if (buscando) abiertas = anteriores.open;
+      anteriores.open = buscando || abiertas;
+      anteriores.querySelector("summary").hidden = buscando;
+    }
     let visibles = 0;
     for (const [el, texto] of alertas) {
       el.parentElement.hidden = !palabras.every((palabra) => texto.includes(palabra));

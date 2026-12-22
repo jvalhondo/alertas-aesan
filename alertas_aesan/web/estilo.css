@@ -64,6 +64,9 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .case { background: var(--banda); margin-inline: -1.25rem; padding: 1.25rem 1.25rem .25rem; }
 .case > p { font-weight: 700; }
 .case li + li { border-top: 1px solid var(--linea); }
+.anteriores summary { list-style: none; margin-top: 1.5rem; width: fit-content; }
+.anteriores summary::-webkit-details-marker { display: none; }
+.anteriores[open] summary { margin-bottom: 1.5rem; }
 .aviso { padding-block: 1.5rem; }
 .mas { margin-top: 1.5rem; }
 
