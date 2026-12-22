@@ -21,7 +21,7 @@ import string
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 
-from .config import CATEGORY_LABELS
+from .config import CATEGORY_LABELS, telegram_channel
 from .models import Alert
 from .state import HISTORY, State
 
@@ -336,7 +336,21 @@ def _web(name: str) -> str:
         return fh.read()
 
 
-def build_index(state: State, base_url: str) -> str:
+def _telegram(channel: str | None) -> dict[str, str]:
+    """Huecos de la plantilla que invitan al canal de Telegram; sin canal, la web no lo menciona."""
+    if not channel:
+        return {"telegram": "", "menu_telegram": "", "boton_telegram": "", "rss_claro": "", "vias": "RSS"}
+    return {
+        "telegram": string.Template(_web("telegram.html")).substitute(canal=f"https://t.me/{channel}"),
+        "menu_telegram": '<a href="#telegram">Telegram</a>',
+        "boton_telegram": '<a class="boton" href="#telegram"><svg class="i"><use href="#i-telegram"/></svg>'
+                          "Recibir en Telegram</a>",
+        "rss_claro": " claro",
+        "vias": "Telegram o RSS",
+    }
+
+
+def build_index(state: State, base_url: str, telegram: str | None = None) -> str:
     """Página web: cada caso con varias alertas sale una vez, a la altura de la más reciente."""
     base_url = base_url.rstrip("/") + "/"
     grouped = cases(state)
@@ -371,16 +385,18 @@ def build_index(state: State, base_url: str) -> str:
         resumen=_summary(state),
         alcance=_scope(state),
         desde=_since(state),
+        **_telegram(telegram),
     )
 
 
-def build_llms_txt(state: State, base_url: str) -> str:
+def build_llms_txt(state: State, base_url: str, telegram: str | None = None) -> str:
     """Resumen en Markdown para agentes de IA (convención llms.txt, https://llmstxt.org/)."""
     base_url = base_url.rstrip("/") + "/"
     latest = []
     for entry in entries(state)[:10]:
         alert = Alert.from_dict(entry)
         latest.append(f"- [{alert.title}]({alert.url}): {_kind(alert)}, {alert.date}")
+    telegram_md = f"\n- [Canal de Telegram](https://t.me/{telegram}): cada alerta nueva, como mensaje." if telegram else ""
     latest_md = "\n".join(latest) or "- Aún no hay alertas."
     return f"""# {FEED_TITLE}
 
@@ -393,7 +409,7 @@ No es una fuente oficial: ante cualquier duda, prevalece la ficha de AESAN enlaz
 ## Cómo usarlo
 
 - [Feed Atom]({base_url}feed.xml): las {MAX_ENTRIES} alertas más recientes, de la más nueva a la más antigua. Cada entrada tiene título, fecha de publicación (`published`, solo el día), momento en que se detectó (`updated`), categoría y enlace a la ficha oficial. El `id` de cada entrada es la URL de la ficha.
-- [Historial web]({base_url}): todas las alertas guardadas, también las anteriores al feed, en HTML.
+- [Historial web]({base_url}): todas las alertas guardadas, también las anteriores al feed, en HTML.{telegram_md}
 - [Código fuente]({REPO_URL}): Python, GitHub Actions y GitHub Pages. Se puede desplegar una copia propia con avisos por ntfy.
 
 Las ampliaciones y correcciones de alertas anteriores son entradas propias, con su propia ficha. Las alertas de un mismo caso comparten la referencia oficial del título (p. ej. `ES2026/711`): cada entrada enlaza a las anteriores de su caso con `link rel="related"`. Un caso puede abarcar varios productos.
@@ -418,14 +434,14 @@ def build_sitemap(state: State, base_url: str) -> str:
 """
 
 
-def write_site(state: State, out_dir: str, base_url: str) -> None:
+def write_site(state: State, out_dir: str, base_url: str, telegram: str | None = None) -> None:
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "feed.xml"), "wb") as fh:
         fh.write(build_atom(state, base_url))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(build_index(state, base_url))
+        fh.write(build_index(state, base_url, telegram))
     with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as fh:
-        fh.write(build_llms_txt(state, base_url))
+        fh.write(build_llms_txt(state, base_url, telegram))
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(build_sitemap(state, base_url))
     for name in WEB_FILES:
@@ -444,7 +460,7 @@ def main() -> None:
     if args.fingerprint:
         print(fingerprint(state))
         return
-    write_site(state, args.out, args.base_url)
+    write_site(state, args.out, args.base_url, telegram_channel(os.getenv("TELEGRAM_CHANNEL")))
     print(f"Feed con {len(feed_entries(state))} alertas y web con {len(entries(state))} en {args.out}/")
 
 

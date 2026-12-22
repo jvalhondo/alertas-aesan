@@ -57,18 +57,36 @@ class State:
     def mark_delivered(self, alert_id: str, channel: str) -> None:
         self.alerts[alert_id]["delivered"][channel] = now_iso()
 
+    def start_channel(self, channel: str, retry_days: int) -> None:
+        """La primera vez que se usa un canal, apunta desde qué alerta recibe.
+
+        Un canal nuevo no debe soltar de golpe todo lo reciente: empieza por la última tanda
+        detectada, que además sirve para comprobar que funciona. Solo escribe esa vez.
+        """
+        if channel in self.data.get("channels", {}) or any(channel in e["delivered"] for e in self.alerts.values()):
+            return
+        waiting = self._waiting(channel, retry_days)
+        since = max((e["first_seen"] for e in waiting), default=now_iso())
+        self.data.setdefault("channels", {})[channel] = since
+        self.save()
+
     def pending(self, channel: str, retry_days: int) -> list[Alert]:
         """Alertas que aún no han llegado a un canal, de la más antigua a la más reciente."""
+        result = self._waiting(channel, retry_days)
+        result.sort(key=lambda e: (e["date"], e["first_seen"], e["id"]))
+        return [Alert.from_dict(e) for e in result]
+
+    def _waiting(self, channel: str, retry_days: int) -> list[dict]:
         cutoff = datetime.now(timezone.utc).timestamp() - retry_days * 86400
+        since = self.data.get("channels", {}).get(channel, "")
         result = []
         for entry in self.alerts.values():
             if entry["delivered"].keys() & {channel, BOOTSTRAP, HISTORY}:
                 continue
-            if datetime.fromisoformat(entry["first_seen"]).timestamp() < cutoff:
+            if datetime.fromisoformat(entry["first_seen"]).timestamp() < cutoff or entry["first_seen"] < since:
                 continue
             result.append(entry)
-        result.sort(key=lambda e: (e["date"], e["first_seen"], e["id"]))
-        return [Alert.from_dict(e) for e in result]
+        return result
 
     def prune(self, keep: int) -> None:
         if len(self.alerts) <= keep:

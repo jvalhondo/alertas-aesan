@@ -2,5 +2,6 @@
 
 from .base import Channel
 from .ntfy import NtfyChannel
+from .telegram import TelegramChannel
 
-__all__ = ["Channel", "NtfyChannel"]
+__all__ = ["Channel", "NtfyChannel", "TelegramChannel"]

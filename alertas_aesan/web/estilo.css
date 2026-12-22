@@ -78,6 +78,9 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .aviso { padding-block: 1.5rem; }
 .mas { margin-top: 1.5rem; }
 
+#telegram { background: var(--amarillo); }
+#telegram .lista { margin-top: 0; }
+#telegram .nota { color: inherit; }
 .banda { background: var(--banda); }
 .intro { font-size: 1.12rem; margin-top: .9rem; max-width: 42rem; }
 .direccion { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1rem; align-items: center; margin-top: 2rem; padding: 1.25rem 1.5rem 1.5rem; background: var(--amarillo); border-radius: .75rem; }
