@@ -117,6 +117,8 @@ jobs:
   # (https://github.com/actions/deploy-pages/issues/451).
   publicar:
     needs: generar-feed
+    # Sin esto, un envío fallido en "vigilar" también saltaría este job y la web se quedaría sin la alerta nueva.
+    if: ${{ !cancelled() && needs.generar-feed.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
