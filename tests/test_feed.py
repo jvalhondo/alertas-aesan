@@ -154,9 +154,9 @@ def test_index_groups_by_case(tmp_path):
     state = make_case_state(tmp_path)
     add_case(state, "2026_87_ampliacion", "Ampliación de información en huevos", "2026-11-27", "2026-11-27T10:00:00+00:00")
     page = build_index(state, BASE)
-    assert "Caso ES2026/711 · 3 alertas relacionadas" in page
-    assert "Caso ES2026/712" not in page
-    order = re.findall(r'<h3><a href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
+    assert "Ver 2 alertas más de este caso" in page
+    assert page.count('<details class="caso">') == 1, "una alerta suelta no lleva desplegable"
+    order = re.findall(r'(?:<h3>|<div>)<a href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
     assert order == ["2026_87_ampliacion", "2026_86", "2026_87", "2026_88"]
 
 
@@ -167,7 +167,7 @@ def test_case_keeps_alerts_that_no_longer_fit_in_the_feed(tmp_path):
     before = fingerprint(state)
     add_case(state, "2027_99_amp", "Ampliación de información en huevos", "2027-01-11", "2027-01-11T10:00:00+00:00")
     assert related(atom_entries(state)["2027_99_amp"]) == ["2026_87", "2026_86"]
-    assert "Caso ES2026/711 · 3 alertas relacionadas" in build_index(state, BASE)
+    assert "Ver 2 alertas más de este caso" in build_index(state, BASE)
     assert fingerprint(state) != before
 
 
@@ -217,7 +217,7 @@ def test_history_is_on_the_web_but_not_in_the_feed(tmp_path):
               {"historico": "2026-12-22T10:00:00+00:00"}, first_seen="2026-12-22T10:00:00+00:00")
     assert build_atom(state, BASE) == before, "las entradas publicadas no cambian ni aparecen nuevas"
     page = build_index(state, BASE)
-    order = re.findall(r'<h3><a href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
+    order = re.findall(r'(?:<h3>|<div>)<a href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
     assert order == ["2026_88", "2026_86", "2026_87", "2026_85"]
     assert "4 alertas desde enero de 2026" in page
     # Una ampliación futura sí enlaza con ella
@@ -235,3 +235,13 @@ def test_index_shows_everything_and_folds_the_old_ones(tmp_path):
     recent, older = page.split('<details class="anteriores"')
     assert recent.count('<article class="alerta">') == RECENT_ROWS
     assert len(atom_entries(state)) == MAX_ENTRIES
+
+
+def test_case_row_names_every_product_without_unfolding(tmp_path):
+    state = State(str(tmp_path / "state.json"))
+    for i, product in enumerate(["paté", "pollo <5 pimientas>", "Paté"]):
+        add_case(state, f"2026_{i}", f"Alerta por presencia de semillas en {product}", f"2026-12-1{i}", f"2026-12-1{i}T10:00:00+00:00")
+    page = build_index(state, BASE)
+    visible, folded = page.split('<details class="caso">')
+    assert "También en este caso: Pollo &lt;5 pimientas&gt;</p>" in visible
+    assert folded.split("</details>")[0].count("<li>") == 2

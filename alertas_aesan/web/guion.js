@@ -2,7 +2,6 @@
 {
   const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const alertas = [...document.querySelectorAll(".alerta")].map((el) => [el, sinTildes(el.textContent)]);
-  const casos = document.querySelectorAll(".case");
   const buscador = document.querySelector(".buscar");
   const vacio = document.querySelector("#sin-resultados");
   buscador.hidden = alertas.length === 0;
@@ -18,11 +17,11 @@
       anteriores.querySelector("summary").hidden = buscando;
     }
     let visibles = 0;
+    // Un caso cuenta entero: también se encuentra por lo que dicen sus alertas plegadas.
     for (const [el, texto] of alertas) {
       el.parentElement.hidden = !palabras.every((palabra) => texto.includes(palabra));
       if (!el.parentElement.hidden) visibles++;
     }
-    for (const caso of casos) caso.hidden = !caso.querySelector("li:not([hidden])");
     vacio.hidden = visibles > 0 || alertas.length === 0;
   };
   buscador.addEventListener("input", filtrar);

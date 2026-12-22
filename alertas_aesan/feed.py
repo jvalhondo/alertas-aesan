@@ -19,6 +19,7 @@ import re
 import shutil
 import string
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 
 from .config import CATEGORY_LABELS
 from .models import Alert
@@ -233,19 +234,46 @@ def split_title(title: str) -> tuple[str, str | None, str | None]:
     return _capital(match["producto"]), _capital(match["motivo"]), match["origen"]
 
 
-def _row(alert: Alert, in_case: bool = False) -> str:
+def _title_html(alert: Alert, product: str) -> str:
+    badge = ' <span class="upd">Actualización</span>' if alert.is_update else ""
+    return f'<a href="{html.escape(alert.url)}">{html.escape(product)}</a>{badge}'
+
+
+def _row(alert: Alert, related: Sequence[Alert] = ()) -> str:
+    """Una fila de la lista. Un caso ocupa lo mismo que una alerta suelta: enseña la más reciente
+    y pliega las demás (`related`), pero nombra los otros productos para que nadie los pase por alto.
+    """
     product, reason, origin = split_title(alert.title)
-    badge = '<span class="upd">Actualización</span>' if alert.is_update else ""
     reason_html = f'<p class="motivo">{html.escape(reason)}</p>' if reason else ""
     details = [f"Origen: {origin}"] if origin else []
-    if alert.reference and not in_case:  # el caso ya la lleva en su cabecera
+    if alert.reference:
         details.append(f"Ref. {alert.reference}")
     details_html = f'<p class="datos">{html.escape(" · ".join(details))}</p>' if details else ""
     return (
         f'<li><article class="alerta"><time datetime="{alert.date}">{_ddmmyyyy(alert.date)}</time>'
-        f'<div>{badge}<h3><a href="{html.escape(alert.url)}">{html.escape(product)}</a></h3>'
-        f"{reason_html}{details_html}</div></article></li>"
+        f"<div><h3>{_title_html(alert, product)}</h3>"
+        f"{reason_html}{details_html}{_related_rows(product, related)}</div></article></li>"
     )
+
+
+def _related_rows(product: str, related: Sequence[Alert]) -> str:
+    if not related:
+        return ""
+    others: dict[str, str] = {}  # sin repetir, aunque cambien las mayúsculas
+    items = []
+    for alert in related:
+        name, reason, _ = split_title(alert.title)
+        if name.lower() != product.lower():
+            others.setdefault(name.lower(), name)
+        reason_html = f"<p>{html.escape(reason)}</p>" if reason else ""
+        items.append(
+            f'<li><time datetime="{alert.date}">{_ddmmyyyy(alert.date)}</time>'
+            f"<div>{_title_html(alert, name)}{reason_html}</div></li>"
+        )
+    others_html = f'<p class="datos">También en este caso: {html.escape("; ".join(others.values()))}</p>' if others else ""
+    label = "Ver 1 alerta más de este caso" if len(related) == 1 else f"Ver {len(related)} alertas más de este caso"
+    inner = "\n".join(items)
+    return f'{others_html}<details class="caso"><summary>{label}</summary>\n<ul>\n{inner}\n</ul></details>'
 
 
 def _latest(state: State) -> str:
@@ -323,11 +351,8 @@ def build_index(state: State, base_url: str) -> str:
             done.add(alert.reference)
             # Por fecha, no por first_seen: las del histórico se cargaron después que otras más recientes.
             by_date = sorted(group, key=lambda e: (e["date"], Alert.from_dict(e).is_update, e["first_seen"], e["id"]))
-            inner = "\n".join(_row(Alert.from_dict(e), in_case=True) for e in reversed(by_date))
-            rows.append(
-                f'<li class="case"><p>Caso {alert.reference} · {len(group)} alertas relacionadas</p>\n'
-                f"<ul>\n{inner}\n</ul></li>"
-            )
+            latest, *related = [Alert.from_dict(e) for e in reversed(by_date)]
+            rows.append(_row(latest, related))
     feed_url = base_url + "feed.xml"
     return string.Template(_web("pagina.html")).substitute(
         titulo=FEED_TITLE,
