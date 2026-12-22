@@ -16,6 +16,10 @@ Añade `https://jvalhondo.github.io/alertas-aesan/feed.xml` a cualquier lector d
 
 Si solo quieres consultarlas, están todas las guardadas (desde enero de 2025) en <https://jvalhondo.github.io/alertas-aesan/>, con un buscador y los pasos para suscribirse.
 
+### Canal de Telegram (público)
+
+El proyecto puede publicar cada alerta nueva en un canal público de Telegram, pensado para quien no quiere complicarse: se abre el enlace y se pulsa «Unirse». Solo publica el bot del proyecto y nadie ve quién está suscrito. La web enlaza el canal cuando está configurado (ver «Tareas habituales»).
+
 ### Avisos en el móvil con ntfy (tema privado)
 
 El proyecto también manda cada alerta nueva como notificación a un tema de [ntfy](https://ntfy.sh). Ese tema es privado: no se publica en ningún sitio y lo reparte quien mantiene el proyecto.
@@ -42,7 +46,7 @@ Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que not
 | Alerta normalizada | `alertas_aesan/models.py` | Contrato entre piezas: id, categoría, título, fecha y enlace. |
 | Estado | `data/state.json` | Alertas vistas y qué canales las han recibido. Se guarda en el propio repositorio. |
 | Distribuidor | `alertas_aesan/distributor.py` | Envía lo pendiente a cada canal y reintenta los fallos en la siguiente ejecución. |
-| Canales | `alertas_aesan/channels/` | Hoy, ntfy. Añadir otro canal es escribir una clase con `name` y `send(alert)`. |
+| Canales | `alertas_aesan/channels/` | ntfy y Telegram. Añadir otro canal es escribir una clase con `name` y `send(alert)`. |
 | Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom), `index.html`, `llms.txt` y `sitemap.xml` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. La plantilla, el estilo y las imágenes de la página están en `alertas_aesan/web/`. |
 | Monitor | `alertas_aesan/monitor.py` | Latido externo opcional y aviso técnico si algo falla. |
 
@@ -54,7 +58,9 @@ En **Settings → Secrets and variables → Actions**:
 
 | Nombre | Tipo | Obligatorio | Uso |
 | --- | --- | --- | --- |
-| `NTFY_TOPIC` | Secret | Sí | Tema de ntfy donde se publican las alertas. Usa un nombre largo y difícil de adivinar. |
+| `NTFY_TOPIC` | Secret | No | Tema de ntfy donde se publican las alertas. Usa un nombre largo y difícil de adivinar. |
+| `TELEGRAM_BOT_TOKEN` | Secret | No | Token del bot que publica en el canal de Telegram. Va junto con `TELEGRAM_CHANNEL`. |
+| `TELEGRAM_CHANNEL` | Variable | No | Nombre público del canal, p. ej. `@mi_canal`. La web lo enlaza. |
 | `NTFY_OPS_TOPIC` | Secret | No | Tema aparte para avisos técnicos (web cambiada, envío fallido). |
 | `HEALTHCHECK_URL` | Secret | No | URL de un servicio como healthchecks.io; avisa si el proceso deja de ejecutarse. |
 | `CATEGORIES` | Variable | No | `toda-la-poblacion` (por defecto), `alergias`, `complementos`, separadas por comas. |
@@ -125,11 +131,20 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 | El workflow aparece como desactivado | GitHub desactiva los workflows programados de repos públicos tras 60 días sin actividad. | **Actions → Vigilar alertas AESAN → Enable workflow**, y lánzalo a mano. |
 | Ya no hay ejecuciones `workflow_dispatch` cada 30 minutos | El token de cron-job.org ha caducado o se ha revocado (cron-job.org mostrará errores `401`), o el trabajo de cron-job.org está desactivado. | Renueva el token (ver «Tareas habituales») o reactiva el trabajo en cron-job.org. Mientras tanto, el cron de GitHub sigue lanzando unas pocas ejecuciones al día. |
 | Falla al enviar a ntfy | ntfy.sh caído o tema cambiado. | Revisa el secreto `NTFY_TOPIC`. Los envíos fallidos se reintentan solos durante 7 días. |
+| Falla con "Telegram rechazó el mensaje" | El bot ya no es administrador del canal, el canal ha cambiado de nombre o el token se ha revocado. | Revisa los administradores del canal, `TELEGRAM_CHANNEL` y `TELEGRAM_BOT_TOKEN`. Se reintenta solo durante 7 días. |
 | Falla el job `publicar` | GitHub Pages desactivado o cambio en las acciones de Pages. | Revisa **Settings → Pages** (Source: GitHub Actions). |
 
 ### Tareas habituales
 
 - **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
+- **Activar el canal de Telegram** (una sola vez):
+  1. En Telegram, crea un canal **público** y elige su nombre (`t.me/nombre`).
+  2. Habla con [@BotFather](https://t.me/BotFather), envía `/newbot` y sigue los pasos. Te da un token: es secreto.
+  3. En el canal, añade el bot como administrador con permiso para publicar mensajes.
+  4. En GitHub, crea el secreto `TELEGRAM_BOT_TOKEN` y la variable `TELEGRAM_CHANNEL`.
+  5. Lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**, para que la web enlace el canal. Si la última alerta tiene menos de 7 días, se publica en el canal como primer mensaje; las anteriores no se envían.
+- **Cambiar el token de Telegram** (por ejemplo, si se ha filtrado): pide uno nuevo a @BotFather con `/token` y actualiza el secreto.
+- **Dejar de usar Telegram**: borra el secreto y la variable, y vuelve a publicar la web.
 - **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarían todas en la siguiente ejecución. Para evitarlo, carga antes su histórico (tarea siguiente).
 - **Cargar las alertas antiguas de una categoría**: `CATEGORIES=alergias python -m alertas_aesan historico` en local, y sube el `data/state.json` resultante. Recorre todas las páginas del buscador una sola vez y añade lo que falte: sale en la web, pero no se envía a los canales ni entra en el feed, para que los lectores no lo marquen como nuevo. El histórico de «toda la población» se cargó en diciembre de 2026 (AESAN solo ofrece desde enero de 2025). Se guardan hasta 500 alertas (`max_alerts_kept`); a partir de ahí se borran las más antiguas.
 - **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca lo de la primera página como visto sin enviar nada. Para recuperar el resto, carga el histórico.

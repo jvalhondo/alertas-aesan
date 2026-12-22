@@ -52,11 +52,13 @@ jobs:
 
       # Mismo job que la búsqueda: cada alerta se marca como entregada en state.json
       # nada más enviarse y el paso siguiente hace un único commit. Así no se repiten ni se pierden avisos.
-      - name: Enviar a ntfy
+      - name: Enviar a los canales
         if: ${{ !cancelled() }}  # también si la búsqueda falló: reintenta lo pendiente
         env:
           NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
           NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
           # Si la búsqueda falló, ya avisó al healthcheck: este paso no debe taparlo con un "todo bien".
           HEALTHCHECK_URL: ${{ steps.buscar.outcome == 'success' && secrets.HEALTHCHECK_URL || '' }}
@@ -103,6 +105,8 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Generar feed y página
+        env:
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}  # la web solo enlaza el canal si existe
         run: python -m alertas_aesan.feed --out _site --base-url "${{ steps.pages.outputs.base_url }}"
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

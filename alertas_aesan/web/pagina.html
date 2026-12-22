@@ -37,17 +37,18 @@ $estilo</style>
 <symbol id="i-pegar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.500V5.500a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M14.5 11.500v6m-3-3h6"/></symbol>
 <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.500H4S6 15 6 10M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
 <symbol id="i-casa" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5.5 9v11.500h13V9M12 20.500V16m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></symbol>
+<symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2.500L18 7l-7 8 7 5zM9 13.500V20l3.500-3.600"/></symbol>
 <symbol id="i-codigo" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M13.5 5l-3 14"/></symbol>
 </svg>
 <header class="cabecera"><div class="ancho">
 <a class="marca" href="$base"><img src="icono.svg" alt="" width="30" height="30">Alertas alimentarias</a>
-<nav aria-label="Secciones"><a href="#alertas">Alertas</a><a href="#rss">RSS</a><a href="#domotica">Domótica</a><a href="#preguntas">Preguntas</a></nav>
+<nav aria-label="Secciones"><a href="#alertas">Alertas</a>$menu_telegram<a href="#rss">RSS</a><a href="#domotica">Domótica</a><a href="#preguntas">Preguntas</a></nav>
 </div></header>
 <div class="portada"><div class="ancho presentacion">
 <div>
 <h1>Alertas alimentarias en España</h1>
-<p class="entradilla">Los avisos sobre alimentos que publica AESAN, la Agencia Española de Seguridad Alimentaria y Nutrición. Consúltalos aquí o recíbelos por RSS cuando salga uno nuevo.</p>
-<p class="botones"><a class="boton" href="#rss"><svg class="i"><use href="#i-rss"/></svg>Recibir por RSS</a><a class="boton claro" href="#alertas">Ver las alertas</a></p>
+<p class="entradilla">Los avisos sobre alimentos que publica AESAN, la Agencia Española de Seguridad Alimentaria y Nutrición. Consúltalos aquí o recíbelos por $vias cuando salga uno nuevo.</p>
+<p class="botones">$boton_telegram<a class="boton$rss_claro" href="#rss"><svg class="i"><use href="#i-rss"/></svg>Recibir por RSS</a><a class="boton claro" href="#alertas">Ver las alertas</a></p>
 <p class="nota">Web independiente, no oficial. Se actualiza cada 30 minutos.</p>
 </div>
 <div class="imagen">$ilustracion</div>
@@ -65,7 +66,7 @@ $alertas
 <p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
 <p class="mas"><a href="$fuente">Abrir el buscador de AESAN</a></p>
 </div></section>
-<section id="rss" class="banda"><div class="ancho">
+$telegram<section id="rss" class="banda"><div class="ancho">
 <h2>Recibe las alertas por RSS</h2>
 <p class="intro">RSS es una forma gratuita de seguir una web: una app la revisa por ti y te enseña lo nuevo. No tienes que registrarte aquí ni darnos ningún dato.</p>
 <div class="direccion"><p id="etiqueta-rss"><svg class="i"><use href="#i-rss"/></svg>Dirección RSS de esta web</p><code id="direccion" aria-labelledby="etiqueta-rss">$feed</code><button class="boton" id="copiar" type="button" aria-live="polite" hidden>Copiar</button></div>

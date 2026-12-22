@@ -14,7 +14,7 @@ import time
 
 import requests
 
-from .channels import Channel, NtfyChannel
+from .channels import Channel, NtfyChannel, TelegramChannel
 from .config import Settings
 from .distributor import distribute
 from .extractor import ExtractionError, fetch_category, fetch_history
@@ -28,6 +28,8 @@ def build_channels(settings: Settings) -> list[Channel]:
     channels: list[Channel] = []
     if settings.ntfy_topic:
         channels.append(NtfyChannel(settings.ntfy_server, settings.ntfy_topic))
+    if settings.telegram_token and settings.telegram_channel:
+        channels.append(TelegramChannel(settings.telegram_token, settings.telegram_channel))
     return channels
 
 
@@ -84,11 +86,15 @@ def load_history(settings: Settings, session: requests.Session | None = None) ->
 
 def send(settings: Settings) -> list[str]:
     """Envía a cada canal lo que tenga pendiente en el estado. Devuelve los errores."""
+    errors: list[str] = []
+    if bool(settings.telegram_token) != bool(settings.telegram_channel):
+        # La web enlaza el canal con solo TELEGRAM_CHANNEL: sin token, nadie recibiría nada.
+        errors.append("telegram: hacen falta TELEGRAM_BOT_TOKEN y TELEGRAM_CHANNEL, y solo está uno de los dos.")
     channels = build_channels(settings)
     if not channels:
-        log.warning("No hay canales configurados (falta NTFY_TOPIC): no se envía nada.")
-        return []
-    return distribute(State.load(settings.state_path), channels, settings.retry_days)
+        log.warning("No hay canales configurados (NTFY_TOPIC o TELEGRAM_*): no se envía nada.")
+        return errors
+    return errors + distribute(State.load(settings.state_path), channels, settings.retry_days)
 
 
 def report(settings: Settings, errors: list[str]) -> int:

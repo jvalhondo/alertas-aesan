@@ -14,6 +14,7 @@ def distribute(state: State, channels: list[Channel], retry_days: int) -> list[s
     """Devuelve la lista de errores; un canal que falla no bloquea a los demás."""
     errors: list[str] = []
     for channel in channels:
+        state.start_channel(channel.name, retry_days)
         for alert in state.pending(channel.name, retry_days):
             try:
                 channel.send(alert)
