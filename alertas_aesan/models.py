@@ -6,6 +6,8 @@ import re
 from dataclasses import asdict, dataclass
 
 _REF_RE = re.compile(r"Ref\.\s*(ES\d{4}/\d+)", re.IGNORECASE)
+_UPDATE_ID_RE = re.compile(r"(?:^|_)(?:ampliacion|amp)(?:_|\d|$)", re.IGNORECASE)
+_UPDATE_TITLE_RE = re.compile(r"^\s*ampliaci[oó]n\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -18,8 +20,12 @@ class Alert:
 
     @property
     def is_update(self) -> bool:
-        """Las ampliaciones de información sobre una alerta previa."""
-        return "ampliacion" in self.id
+        """Las ampliaciones de información sobre una alerta previa.
+
+        AESAN no siempre usa "ampliacion" en el slug: también publica ampliaciones
+        con "_amp" (p. ej. "2026_94_amp") o sin marca en el id (p. ej. "2026_86").
+        """
+        return bool(_UPDATE_ID_RE.search(self.id) or _UPDATE_TITLE_RE.search(self.title))
 
     @property
     def reference(self) -> str | None:
