@@ -6,7 +6,7 @@ import re
 from dataclasses import asdict, dataclass
 
 _REF_RE = re.compile(r"Ref\.\s*(ES\d{4}/\d+)", re.IGNORECASE)
-_UPDATE_ID_RE = re.compile(r"(?:^|_)(?:ampliacion|amp)(?:_|\d|$)", re.IGNORECASE)
+_UPDATE_ID_RE = re.compile(r"ampliacion|[_-]amp(?:[_-]|\d|$)", re.IGNORECASE)
 _UPDATE_TITLE_RE = re.compile(r"^\s*ampliaci[oó]n\b", re.IGNORECASE)
 
 
