@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 import json
 import re
 
-from alertas_aesan.feed import ATOM_NS, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, write_site
+from alertas_aesan.feed import ATOM_NS, MAX_ENTRIES, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, write_site
 from alertas_aesan.models import Alert
 from alertas_aesan.state import State
 
@@ -97,3 +97,74 @@ def test_site_is_stable_between_runs(tmp_path):
     write_site(state, str(tmp_path / "b"), BASE)
     for name in ("index.html", "feed.xml", "llms.txt", "sitemap.xml"):
         assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
+
+
+def add_case(state, alert_id, title, date, first_seen, ref="ES2026/711"):
+    state.add(Alert(alert_id, "toda-la-poblacion", f"{title} (Ref. {ref})", date,
+                    f"https://www.aesan.gob.es/alertas/{alert_id}"), first_seen=first_seen)
+
+
+def make_case_state(tmp_path):
+    """Caso real ES2026/711: la 2026_86 amplía la 2026_87, publicadas el mismo día."""
+    state = State(str(tmp_path / "state.json"))
+    add_case(state, "2026_86", "Ampliación de información en huevos", "2026-11-20", "2026-11-20T10:00:00+00:00")
+    add_case(state, "2026_87", "Alerta en <huevos>", "2026-11-20", "2026-11-20T10:00:00+00:00")
+    add_case(state, "2026_88", "Alerta en frutos secos", "2026-11-25", "2026-11-25T10:00:00+00:00", "ES2026/712")
+    return state
+
+
+def atom_entries(state):
+    root = ET.fromstring(build_atom(state, BASE))
+    return {e.find("a:id", NS).text.rsplit("/", 1)[1]: e for e in root.findall("a:entry", NS)}
+
+
+def related(entry):
+    return [link.get("href").rsplit("/", 1)[1] for link in entry.findall("a:link[@rel='related']", NS)]
+
+
+def test_atom_links_previous_alerts_of_the_case(tmp_path):
+    state = make_case_state(tmp_path)
+    add_case(state, "2026_87_ampliacion", "Ampliación de información en huevos", "2026-11-27", "2026-11-27T10:00:00+00:00")
+    items = atom_entries(state)
+    assert related(items["2026_87_ampliacion"]) == ["2026_87", "2026_86"]
+    assert related(items["2026_86"]) == ["2026_87"]
+    assert related(items["2026_87"]) == related(items["2026_88"]) == []
+    content = items["2026_86"].find("a:content", NS)
+    assert content.get("type") == "html"
+    assert '<a href="https://www.aesan.gob.es/alertas/2026_87">Alerta en &lt;huevos&gt; (Ref. ES2026/711)</a>' in content.text
+    assert items["2026_87"].find("a:content", NS) is None
+
+
+def test_published_entries_do_not_change_when_an_update_arrives(tmp_path):
+    state = make_case_state(tmp_path)
+    before = {k: ET.tostring(e).strip() for k, e in atom_entries(state).items()}
+    # Peor caso: AESAN la publica con fecha anterior a las ya vistas
+    add_case(state, "2026_87_ampliacion", "Ampliación de información en huevos", "2026-11-19", "2026-11-27T10:00:00+00:00")
+    after = {k: ET.tostring(e).strip() for k, e in atom_entries(state).items()}
+    assert {k: after[k] for k in before} == before
+
+
+def test_alerts_without_reference_are_not_linked(tmp_path):
+    items = atom_entries(make_state(tmp_path))
+    assert all(related(e) == [] for e in items.values())
+
+
+def test_index_groups_by_case(tmp_path):
+    state = make_case_state(tmp_path)
+    add_case(state, "2026_87_ampliacion", "Ampliación de información en huevos", "2026-11-27", "2026-11-27T10:00:00+00:00")
+    page = build_index(state, BASE)
+    assert "Caso ES2026/711 · 3 alertas relacionadas" in page
+    assert "Caso ES2026/712" not in page
+    order = re.findall(r'href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
+    assert order == ["2026_87_ampliacion", "2026_86", "2026_87", "2026_88"]
+
+
+def test_case_keeps_alerts_that_no_longer_fit_in_the_feed(tmp_path):
+    state = make_case_state(tmp_path)
+    for i in range(MAX_ENTRIES):
+        add_case(state, f"2027_{i}", "Otra alerta", "2027-01-10", "2027-01-10T10:00:00+00:00", f"ES2027/{i}")
+    before = fingerprint(state)
+    add_case(state, "2027_99_amp", "Ampliación de información en huevos", "2027-01-11", "2027-01-11T10:00:00+00:00")
+    assert related(atom_entries(state)["2027_99_amp"]) == ["2026_87", "2026_86"]
+    assert "Caso ES2026/711 · 3 alertas relacionadas" in build_index(state, BASE)
+    assert fingerprint(state) != before

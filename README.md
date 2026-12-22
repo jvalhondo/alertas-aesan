@@ -46,7 +46,7 @@ Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que not
 | Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom), `index.html`, `llms.txt` y `sitemap.xml` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. |
 | Monitor | `alertas_aesan/monitor.py` | Latido externo opcional y aviso técnico si algo falla. |
 
-En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta".
+En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta". En el feed, cada ampliación es una entrada propia con enlaces a las alertas anteriores del mismo caso (misma referencia oficial, p. ej. `ES2026/711`); en el historial web, las alertas de un mismo caso salen agrupadas.
 
 ## Configuración en GitHub
 
