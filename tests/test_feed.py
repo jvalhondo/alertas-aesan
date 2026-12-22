@@ -49,6 +49,23 @@ def test_fingerprint_ignores_runs_and_deliveries(tmp_path):
     assert fingerprint(state) != before
 
 
+def test_fingerprint_changes_with_the_code(tmp_path, monkeypatch):
+    import shutil
+
+    from alertas_aesan import feed
+
+    state = make_state(tmp_path)
+    package = shutil.copytree(feed.pathlib.Path(feed.__file__).parent, tmp_path / "paquete")
+    monkeypatch.setattr(feed, "__file__", str(package / "feed.py"))
+    before = fingerprint(state)
+    (package / "__pycache__").mkdir(exist_ok=True)
+    (package / "__pycache__" / "feed.pyc").write_bytes(b"cache")
+    assert fingerprint(state) == before
+    with open(package / "web" / "estilo.css", "a") as fh:
+        fh.write("/* cambio */")
+    assert fingerprint(state) != before
+
+
 def test_index_escapes_and_links_feed(tmp_path):
     page = build_index(make_state(tmp_path), BASE)
     assert "Paté &amp; queso &lt;España&gt;" in page

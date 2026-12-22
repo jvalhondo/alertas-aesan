@@ -66,7 +66,7 @@ En **Settings → Secrets and variables → Actions**:
 | `CATEGORIES` | Variable | No | `toda-la-poblacion` (por defecto), `alergias`, `complementos`, separadas por comas. |
 | `NTFY_SERVER` | Variable | No | Servidor ntfy propio. Por defecto `https://ntfy.sh`. |
 
-El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions. Cuando encuentra alertas nuevas vuelve a publicar el feed en GitHub Pages. Para forzar la publicación (por ejemplo, tras cambiar `feed.py`), lánzalo a mano marcando la casilla **Publicar el feed aunque no haya alertas nuevas**.
+El workflow `Vigilar alertas AESAN` se ejecuta cada 30 minutos y también a mano desde la pestaña Actions. Cuando encuentra alertas nuevas, o cuando se fusiona en `main` un cambio en `alertas_aesan/`, vuelve a publicar el feed y la web en GitHub Pages. Para forzar la publicación (por ejemplo, tras cambiar la variable `TELEGRAM_CHANNEL`), lánzalo a mano marcando la casilla **Publicar el feed aunque no haya alertas nuevas**.
 
 ### Quién lanza el workflow cada 30 minutos
 
@@ -148,7 +148,7 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 - **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Las alertas que ya están en la primera página de la categoría nueva se guardan como histórico: salen en la web, pero no se envían ni entran en el feed. Avisa a partir de la siguiente que se publique. Para tener también las de las demás páginas, carga su histórico (tarea siguiente).
 - **Cargar las alertas antiguas de una categoría**: `CATEGORIES=alergias python -m alertas_aesan historico` en local, y sube el `data/state.json` resultante. Recorre todas las páginas del buscador una sola vez y añade lo que falte: sale en la web, pero no se envía a los canales ni entra en el feed, para que los lectores no lo marquen como nuevo. El histórico de «toda la población» se cargó en diciembre de 2026 (AESAN solo ofrece desde enero de 2025). Se guardan hasta 500 alertas (`max_alerts_kept`); a partir de ahí se borran las más antiguas.
 - **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca lo de la primera página como visto sin enviar nada. Para recuperar el resto, carga el histórico.
-- **Publicar la web tras cambiar `feed.py` o `alertas_aesan/web/`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**.
+- **Publicar la web tras cambiar el código**: no hay que hacer nada. Al fusionar en `main` un cambio en `alertas_aesan/` se publica sola en un par de minutos; si ese despliegue falla, lo repite la siguiente ejecución.
 - **Renovar el token de cron-job.org** (caduca hacia diciembre de 2027; GitHub avisa por email unos días antes):
   1. En GitHub, **Settings (de tu cuenta) → Developer settings → Personal access tokens → Fine-grained tokens**. Abre el token actual y pulsa **Regenerate token**, o crea uno nuevo con *Repository access: Only select repositories → alertas-aesan*, permiso **Actions: Read and write** y caducidad de un año.
   2. En cron-job.org, edita el trabajo y cambia la cabecera `Authorization: Bearer <token>` por el token nuevo.
