@@ -227,11 +227,11 @@ def test_history_is_on_the_web_but_not_in_the_feed(tmp_path):
 
 def test_index_shows_everything_and_folds_the_old_ones(tmp_path):
     state = State(str(tmp_path / "state.json"))
-    assert "<details" not in build_index(state, BASE)
+    assert '<details class="anteriores"' not in build_index(state, BASE)
     for i in range(MAX_ENTRIES + 10):
         add_case(state, f"2027_{i}", "Otra alerta", "2027-01-10", "2027-01-10T10:00:00+00:00", f"ES2027/{i}")
     page = build_index(state, BASE)
     assert page.count('<article class="alerta">') == MAX_ENTRIES + 10
-    recent, older = page.split("<details")
+    recent, older = page.split('<details class="anteriores"')
     assert recent.count('<article class="alerta">') == RECENT_ROWS
     assert len(atom_entries(state)) == MAX_ENTRIES

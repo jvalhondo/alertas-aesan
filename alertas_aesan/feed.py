@@ -18,7 +18,6 @@ import os
 import re
 import shutil
 import string
-import urllib.parse
 import xml.etree.ElementTree as ET
 
 from .config import CATEGORY_LABELS
@@ -330,15 +329,12 @@ def build_index(state: State, base_url: str) -> str:
                 f"<ul>\n{inner}\n</ul></li>"
             )
     feed_url = base_url + "feed.xml"
-    quoted_feed = urllib.parse.quote(feed_url, safe="")
     return string.Template(_web("pagina.html")).substitute(
         titulo=FEED_TITLE,
         descripcion=html.escape(DESCRIPTION),
         descripcion_en=html.escape(DESCRIPTION_EN),
         base=html.escape(base_url),
         feed=html.escape(feed_url),
-        feedly=f"https://feedly.com/i/subscription/feed%2F{quoted_feed}",
-        inoreader=f"https://www.inoreader.com/?add_feed={quoted_feed}",
         fuente=SOURCE_URL,
         repo=REPO_URL,
         json_ld=_json_ld(base_url, _last_updated(state)),
