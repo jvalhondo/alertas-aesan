@@ -21,6 +21,7 @@ import string
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 
+from .channels.telegram import format_message
 from .config import CATEGORY_LABELS, telegram_channel
 from .models import Alert
 from .state import HISTORY, State
@@ -29,7 +30,7 @@ ATOM_NS = "http://www.w3.org/2005/Atom"
 FEED_TITLE = "Alertas alimentarias AESAN"
 FEED_SUBTITLE = "Alertas publicadas por la Agencia Española de Seguridad Alimentaria y Nutrición (no oficial)."
 MAX_ENTRIES = 50  # solo del feed; la web enseña todo el estado
-RECENT_ROWS = 20  # filas de la web a la vista; el resto va en un desplegable
+RECENT_ROWS = 5  # filas de la web a la vista; el resto va en un desplegable
 SOURCE_URL = "https://www.aesan.gob.es/alertas/buscador-alertas"
 REPO_URL = "https://github.com/jvalhondo/alertas-aesan"
 
@@ -47,9 +48,14 @@ DESCRIPTION_EN = (
     "Unofficial RSS/Atom feed of food safety alerts and product recalls published by AESAN, "
     "the Spanish Agency for Food Safety and Nutrition. Updated every 30 minutes."
 )
+# Lo que enseñan Google y las tarjetas al compartir: qué consigue la persona, no el formato.
+WEB_DESCRIPTION = (
+    "Recibe gratis {via} las alertas alimentarias que publica AESAN: productos con Listeria, Salmonella, "
+    "fragmentos de vidrio y otros riesgos. Web independiente, no oficial."
+)
 KEYWORDS = [
-    "AESAN", "alertas alimentarias", "seguridad alimentaria", "retirada de productos", "alérgenos",
-    "RSS", "Atom", "España", "food safety", "food recall", "Spain",
+    "AESAN", "alertas alimentarias", "seguridad alimentaria", "retirada de productos",
+    "Telegram", "RSS", "Atom", "España", "food safety", "food recall", "Spain",
 ]
 
 
@@ -276,29 +282,31 @@ def _related_rows(product: str, related: Sequence[Alert]) -> str:
     return f'{others_html}<details class="caso"><summary>{label}</summary>\n<ul>\n{inner}\n</ul></details>'
 
 
-def _latest(state: State) -> str:
-    """Franja con la alerta más reciente, debajo de la portada."""
+def _example(state: State) -> str:
+    """La alerta más reciente, tal como llega al canal de Telegram."""
     latest = entries(state)[:1]
     if not latest:
         return ""
-    alert = Alert.from_dict(latest[0])
-    product, reason, _ = split_title(alert.title)
-    text = f"{product}: {reason[:1].lower()}{reason[1:]}" if reason else product
-    label = "Última actualización" if alert.is_update else "Última alerta"
+    message = format_message(Alert.from_dict(latest[0]))
+    button = message["reply_markup"]["inline_keyboard"][0][0]
+    # El texto ya viene escapado y solo lleva <b>: el HTML que admite Telegram vale también aquí.
     return (
-        f'<div class="ultima"><a class="ancho" href="{html.escape(alert.url)}">'
-        f"<span>{label} · {_ddmmyyyy(alert.date)}</span><strong>{html.escape(text)}</strong></a></div>"
+        '<figure class="ejemplo"><figcaption>Así llega cada aviso</figcaption>'
+        f'<div class="mensaje">{message["text"]}</div>'
+        f'<a href="{html.escape(button["url"])}">{html.escape(button["text"])}</a></figure>\n'
     )
 
 
-def _scope(state: State) -> str:
-    """Categorías de AESAN que no salen en la web, según las que hay en el estado.
-
-    Va junto a la lista: quien tenga una alergia no debe creer que aquí están sus alertas.
-    """
+def _missing(state: State) -> list[str]:
+    """Categorías de AESAN que no se siguen, según las que hay en el estado."""
     present = {e["category"] for e in state.alerts.values()}
-    missing = [f"«{label}»" for key, label in CATEGORY_LABELS.items() if key not in present]
-    if not missing or not present:
+    return [f"«{label}»" for key, label in CATEGORY_LABELS.items() if key not in present] if present else []
+
+
+def _scope(state: State) -> str:
+    """Aviso junto a la lista: quien tenga una alergia no debe creer que aquí están sus alertas."""
+    missing = _missing(state)
+    if not missing:
         return ""
     return (
         f"<p>No están las que AESAN clasifica en {' ni en '.join(missing)}: "
@@ -336,17 +344,27 @@ def _web(name: str) -> str:
         return fh.read()
 
 
-def _telegram(channel: str | None) -> dict[str, str]:
-    """Huecos de la plantilla que invitan al canal de Telegram; sin canal, la web no lo menciona."""
+def _telegram(channel: str | None, state: State) -> dict[str, str]:
+    """Huecos de la plantilla que dependen del canal de Telegram; sin canal, la web no lo menciona."""
     if not channel:
-        return {"telegram": "", "menu_telegram": "", "boton_telegram": "", "rss_claro": "", "vias": "RSS"}
+        return {
+            "telegram": "", "menu_telegram": "", "boton_telegram": "", "pista": "", "rss_claro": "", "via": "por RSS",
+            "titulo_web": "Alertas alimentarias de AESAN por RSS (no oficial)",
+            "descripcion_web": WEB_DESCRIPTION.format(via="por RSS"),
+        }
+    url = f"https://t.me/{channel}"
     return {
-        "telegram": string.Template(_web("telegram.html")).substitute(canal=f"https://t.me/{channel}"),
+        "telegram": string.Template(_web("telegram.html")).substitute(canal=url, nombre=channel, ejemplo=_example(state)),
         "menu_telegram": '<a href="#telegram">Telegram</a>',
-        "boton_telegram": '<a class="boton" href="#telegram"><svg class="i"><use href="#i-telegram"/></svg>'
-                          "Recibir en Telegram</a>",
+        # Va directo al canal: https://t.me abre la app si está instalada y, si no, una página para descargarla.
+        "boton_telegram": f'<a class="boton" href="{url}"><svg class="i"><use href="#i-telegram"/></svg>'
+                          "Unirme al canal de Telegram</a>",
+        "pista": '<p class="pista">Se abre Telegram, pulsas «Unirse» y ya está. '
+                 '<a href="#telegram">¿No tienes Telegram?</a></p>\n',
         "rss_claro": " claro",
-        "vias": "Telegram o RSS",
+        "via": "con un mensaje de Telegram",
+        "titulo_web": "Alertas alimentarias de AESAN en Telegram y RSS (no oficial)",
+        "descripcion_web": WEB_DESCRIPTION.format(via="en Telegram o por RSS"),
     }
 
 
@@ -368,9 +386,9 @@ def build_index(state: State, base_url: str, telegram: str | None = None) -> str
             latest, *related = [Alert.from_dict(e) for e in reversed(by_date)]
             rows.append(_row(latest, related))
     feed_url = base_url + "feed.xml"
+    missing = _missing(state)
     return string.Template(_web("pagina.html")).substitute(
         titulo=FEED_TITLE,
-        descripcion=html.escape(DESCRIPTION),
         descripcion_en=html.escape(DESCRIPTION_EN),
         base=html.escape(base_url),
         feed=html.escape(feed_url),
@@ -380,12 +398,12 @@ def build_index(state: State, base_url: str, telegram: str | None = None) -> str
         estilo=_web("estilo.css"),
         guion=_web("guion.js"),
         ilustracion=_web("productos.svg"),
-        ultima=_latest(state),
         alertas=_list_html(rows),
         resumen=_summary(state),
         alcance=_scope(state),
+        excluidas=f" No incluye las alertas de {' ni de '.join(missing)}." if missing else "",
         desde=_since(state),
-        **_telegram(telegram),
+        **_telegram(telegram, state),
     )
 
 

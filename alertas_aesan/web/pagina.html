@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$titulo · avisos y feed RSS no oficial</title>
-<meta name="description" content="$descripcion">
+<title>$titulo_web</title>
+<meta name="description" content="$descripcion_web">
 <link rel="canonical" href="$base">
 <link rel="alternate" type="application/atom+xml" title="$titulo" href="$feed">
 <link rel="alternate" type="text/plain" title="llms.txt" href="${base}llms.txt">
@@ -16,8 +16,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="alertas-aesan">
-<meta property="og:title" content="$titulo (web y feed RSS no oficiales)">
-<meta property="og:description" content="$descripcion">
+<meta property="og:title" content="$titulo_web">
+<meta property="og:description" content="$descripcion_web">
 <meta property="og:url" content="$base">
 <meta property="og:image" content="${base}compartir.png">
 <meta property="og:image:width" content="1200">
@@ -42,30 +42,18 @@ $estilo</style>
 </svg>
 <header class="cabecera"><div class="ancho">
 <a class="marca" href="$base"><img src="icono.svg" alt="" width="30" height="30">Alertas alimentarias</a>
-<nav aria-label="Secciones"><a href="#alertas">Alertas</a>$menu_telegram<a href="#rss">RSS</a><a href="#domotica">Domótica</a><a href="#preguntas">Preguntas</a></nav>
+<nav aria-label="Secciones">$menu_telegram<a href="#rss">RSS</a><a href="#alertas">Alertas</a><a href="#preguntas">Preguntas</a></nav>
 </div></header>
 <div class="portada"><div class="ancho presentacion">
 <div>
-<h1>Alertas alimentarias en España</h1>
-<p class="entradilla">Los avisos sobre alimentos que publica AESAN, la Agencia Española de Seguridad Alimentaria y Nutrición. Consúltalos aquí o recíbelos por $vias cuando salga uno nuevo.</p>
-<p class="botones">$boton_telegram<a class="boton$rss_claro" href="#rss"><svg class="i"><use href="#i-rss"/></svg>Recibir por RSS</a><a class="boton claro" href="#alertas">Ver las alertas</a></p>
-<p class="nota">Web independiente, no oficial. Se actualiza cada 30 minutos.</p>
+<h1>Recibe en el móvil las alertas alimentarias de España</h1>
+<p class="entradilla">Cuando AESAN, la Agencia Española de Seguridad Alimentaria y Nutrición, publica una alerta, te avisamos $via. Es gratis y no tienes que registrarte en esta web.</p>
+<p class="botones">$boton_telegram<a class="boton$rss_claro" href="#rss"><svg class="i"><use href="#i-rss"/></svg>Recibir por RSS</a></p>
+$pista<p class="nota">Web independiente, no oficial.$excluidas</p>
 </div>
 <div class="imagen">$ilustracion</div>
 </div></div>
-$ultima
 <main>
-<section id="alertas"><div class="ancho">
-<div class="titular">
-<div><h2>Alertas publicadas</h2>
-$resumen
-<p>Pulsa en una alerta para ver en la web de AESAN las marcas, los lotes y las fechas afectadas.</p>$alcance</div>
-<div class="buscar" role="search" hidden><label for="buscar">Buscar en esta lista</label><input id="buscar" type="search" placeholder="Queso, listeria, Francia…" autocomplete="off"></div>
-</div>
-$alertas
-<p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
-<p class="mas"><a href="$fuente">Abrir el buscador de AESAN</a></p>
-</div></section>
 $telegram<section id="rss" class="banda"><div class="ancho">
 <h2>Recibe las alertas por RSS</h2>
 <p class="intro">RSS es una forma gratuita de seguir una web: una app la revisa por ti y te enseña lo nuevo. No tienes que registrarte aquí ni darnos ningún dato.</p>
@@ -82,14 +70,12 @@ $telegram<section id="rss" class="banda"><div class="ancho">
 <li><svg class="i"><use href="#i-aviso"/></svg><h3>3. Activa los avisos</h3><p>Si tu lector los ofrece, permite las notificaciones cuando te lo pida. En algunos son de pago.</p></li>
 </ol>
 <p class="nota"><strong>No dependas solo de los avisos.</strong> Según la app y el móvil, pueden retrasarse o no llegar. Abre el lector o esta web de vez en cuando.</p>
-</div></section>
-<section id="domotica"><div class="ancho dos">
-<div><svg class="i grande"><use href="#i-casa"/></svg><h2>Domótica</h2>
-<p class="intro">Si tienes la casa conectada, puedes usar las alertas en tus automatizaciones: un aviso en el móvil, un mensaje en un altavoz o lo que prefieras.</p></div>
-<div><h3>Home Assistant</h3>
-<ol class="lista">
+<div id="automatizaciones" class="dos">
+<div><svg class="i grande"><use href="#i-casa"/></svg><h3>Automatizaciones con Home Assistant</h3>
+<p>Si usas Home Assistant en casa, cada alerta nueva puede activar un aviso en el móvil, un mensaje en un altavoz o lo que prefieras.</p></div>
+<div><ol class="lista">
 <li>Entra en Ajustes, Dispositivos y servicios, y pulsa «Añadir integración».</li>
-<li>Busca <a href="https://www.home-assistant.io/integrations/feedreader/">Feedreader</a> y pega la <a href="#rss">dirección RSS</a> de esta web.</li>
+<li>Busca <a href="https://www.home-assistant.io/integrations/feedreader/">Feedreader</a> y pega la <a href="#direccion">dirección RSS</a> de esta web.</li>
 <li>Crea una automatización que se active con el evento <code>feedreader</code>. Se lanza con cada alerta nueva.</li>
 </ol>
 <details><summary>Ver una automatización de ejemplo</summary>
@@ -104,6 +90,18 @@ actions:
     data:
       title: Alerta alimentaria
       message: "{{ trigger.event.data.title }}"</code></pre></details></div>
+</div>
+</div></section>
+<section id="alertas"><div class="ancho">
+<div class="titular">
+<div><h2>Últimas alertas</h2>
+$resumen
+<p>Aquí puedes comprobar qué avisos recogemos. Cada uno enlaza a su ficha oficial, con las marcas, los lotes y las fechas.</p>$alcance</div>
+<div class="buscar" role="search" hidden><label for="buscar">Buscar en esta lista</label><input id="buscar" type="search" placeholder="Queso, listeria, Francia…" autocomplete="off"></div>
+</div>
+$alertas
+<p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
+<p class="mas"><a href="$fuente">Abrir el buscador de AESAN</a></p>
 </div></section>
 <section id="preguntas" class="banda"><div class="ancho">
 <h2>Sobre esta web</h2>
@@ -111,7 +109,7 @@ actions:
 <div><h3>¿Es una web oficial?</h3><p>No. Es un proyecto independiente, sin relación con AESAN. Si algo no coincide, vale lo que diga la ficha oficial.</p></div>
 <div><h3>¿De dónde salen las alertas?</h3><p>Del <a href="$fuente">buscador de AESAN</a>, que revisamos cada 30 minutos. Cada alerta enlaza a su ficha oficial.</p></div>
 <div><h3>¿Qué alertas aparecen?</h3><p>Las publicadas desde $desde en las categorías que seguimos. Para cualquier otra, usa el buscador de AESAN.</p></div>
-<div><h3>¿Por qué algunas salen agrupadas?</h3><p>Porque son del mismo caso. AESAN a veces amplía o corrige una alerta, y todas comparten la misma referencia oficial.</p></div>
+<div><h3>¿Cuánto tarda en llegar un aviso?</h3><p>Lo enviamos en la primera revisión después de que AESAN lo publique. Un fallo puede retrasarlo, así que esto no sustituye a la web oficial.</p></div>
 <div><h3>¿Hay que pagar o registrarse?</h3><p>No. La web es gratuita y no tiene publicidad ni usa cookies.</p></div>
 <div><h3>¿Qué hago si tengo un producto afectado?</h3><p>Esta web solo recopila los avisos y no da recomendaciones. Abre la ficha de la alerta y sigue lo que indique AESAN.</p></div>
 </div>
