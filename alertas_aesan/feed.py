@@ -50,10 +50,45 @@ def entries(state: State, limit: int = MAX_ENTRIES) -> list[dict]:
     return ordered[:limit]
 
 
+def cases(state: State) -> dict[str, list[dict]]:
+    """Todas las alertas del estado agrupadas por su referencia oficial, en orden de aparición.
+
+    Usa el estado completo, no solo lo que cabe en el feed: una ampliación puede llegar meses
+    después. Las alertas sin referencia no se agrupan. El orden empieza por `first_seen` para
+    que una alerta nueva nunca se cuele delante de otra ya publicada; dentro de una misma
+    tanda, la alerta va antes que sus ampliaciones del mismo día.
+    """
+    grouped: dict[str, list[dict]] = {}
+    for entry in state.alerts.values():
+        reference = Alert.from_dict(entry).reference
+        if reference:
+            grouped.setdefault(reference, []).append(entry)
+    for group in grouped.values():
+        group.sort(key=lambda e: (e["first_seen"], e["date"], Alert.from_dict(e).is_update, e["id"]))
+    return grouped
+
+
+def _previous(entry: dict, grouped: dict[str, list[dict]]) -> list[Alert]:
+    """Alertas del mismo caso anteriores a esta, de la más antigua a la más reciente.
+
+    El feed solo enlaza hacia atrás: así una entrada ya publicada no cambia cuando llega una
+    ampliación, y los lectores RSS no la vuelven a marcar como nueva.
+    """
+    group = grouped.get(Alert.from_dict(entry).reference or "", [])
+    ids = [e["id"] for e in group]
+    return [Alert.from_dict(e) for e in group[:ids.index(entry["id"])]] if group else []
+
+
 def fingerprint(state: State) -> str:
     """Cambia solo si cambia algo que se ve en el feed (no con last_run ni con las entregas)."""
     fields = ("id", "category", "title", "date", "url", "first_seen")
-    data = [{k: e[k] for k in fields} for e in entries(state)]
+    shown = entries(state)
+    ids = {e["id"] for e in shown}
+    # La web también enseña las alertas antiguas de un caso que sigue visible.
+    for group in cases(state).values():
+        if any(e["id"] in ids for e in group):
+            shown += [e for e in group if e["id"] not in ids]
+    data = [{k: e[k] for k in fields} for e in shown]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -77,6 +112,7 @@ def _ddmmyyyy(date: str) -> str:
 def build_atom(state: State, base_url: str) -> bytes:
     base_url = base_url.rstrip("/") + "/"
     items = entries(state)
+    grouped = cases(state)
     ET.register_namespace("", ATOM_NS)
 
     def sub(parent, tag, text=None, **attrs):
@@ -105,13 +141,27 @@ def build_atom(state: State, base_url: str) -> bytes:
         sub(item, "id", alert.url)
         sub(item, "title", alert.title)
         sub(item, "link", rel="alternate", type="text/html", href=alert.url)
+        previous = _previous(entry, grouped)
+        for other in previous:
+            sub(item, "link", rel="related", type="text/html", href=other.url, title=other.title)
         sub(item, "published", _published(alert.date))
         sub(item, "updated", _updated(entry))
         sub(item, "category", term=alert.category, label=category)
-        sub(item, "summary", f"{_kind(alert)} · {_ddmmyyyy(alert.date)} · {category}")
+        summary = f"{_kind(alert)} · {_ddmmyyyy(alert.date)} · {category}"
+        sub(item, "summary", summary)
+        if previous:
+            # Casi ningún lector enseña los link rel="related"; en el contenido sí se ven.
+            sub(item, "content", _related_html(summary, alert.reference, previous), type="html")
 
     ET.indent(feed)
     return ET.tostring(feed, encoding="utf-8", xml_declaration=True) + b"\n"
+
+
+def _related_html(summary: str, reference: str, previous: list[Alert]) -> str:
+    links = "".join(
+        f'<li>{_ddmmyyyy(a.date)}: <a href="{html.escape(a.url)}">{html.escape(a.title)}</a></li>' for a in previous
+    )
+    return f"<p>{html.escape(summary)}</p><p>Alertas relacionadas (Ref. {reference}):</p><ul>{links}</ul>"
 
 
 def _last_updated(state: State) -> str:
@@ -144,16 +194,31 @@ def _json_ld(base_url: str, updated: str) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
+def _row(alert: Alert) -> str:
+    badge = '<span class="upd">Actualización</span> ' if alert.is_update else ""
+    return (
+        f'<li><time datetime="{alert.date}">{_ddmmyyyy(alert.date)}</time> '
+        f'{badge}<a href="{html.escape(alert.url)}">{html.escape(alert.title)}</a></li>'
+    )
+
+
 def build_index(state: State, base_url: str) -> str:
+    """Historial: cada caso con varias alertas sale una vez, a la altura de la más reciente."""
     base_url = base_url.rstrip("/") + "/"
+    grouped = cases(state)
     rows = []
+    done: set[str] = set()
     for entry in entries(state):
         alert = Alert.from_dict(entry)
-        badge = '<span class="upd">Actualización</span> ' if alert.is_update else ""
-        rows.append(
-            f'<li><time datetime="{alert.date}">{_ddmmyyyy(alert.date)}</time> '
-            f'{badge}<a href="{html.escape(alert.url)}">{html.escape(alert.title)}</a></li>'
-        )
+        group = grouped.get(alert.reference or "", [])
+        if len(group) < 2:
+            rows.append(_row(alert))
+        elif alert.reference not in done:
+            done.add(alert.reference)
+            inner = "\n".join(_row(Alert.from_dict(e)) for e in reversed(group))
+            rows.append(
+                f'<li class="case">Caso {alert.reference} · {len(group)} alertas relacionadas\n<ul>\n{inner}\n</ul></li>'
+            )
     items = "\n".join(rows) or "<li>Aún no hay alertas.</li>"
     feed_url = html.escape(base_url + "feed.xml")
     page_url = html.escape(base_url)
@@ -184,6 +249,8 @@ body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem aut
 li {{ margin: .6rem 0; }}
 time {{ color: #666; font-variant-numeric: tabular-nums; margin-right: .3rem; }}
 .upd {{ font-size: .8em; background: #eef; border-radius: .3em; padding: 0 .4em; }}
+.case {{ color: #666; }}
+.case ul {{ border-left: 3px solid #dde; padding-left: 1.5rem; }}
 .feed {{ display: inline-block; margin: .5rem 0 1rem; }}
 small {{ color: #666; }}
 </style>
@@ -226,7 +293,7 @@ No es una fuente oficial: ante cualquier duda, prevalece la ficha de AESAN enlaz
 - [Historial web]({base_url}): la misma información en HTML.
 - [Código fuente]({REPO_URL}): Python, GitHub Actions y GitHub Pages. Se puede desplegar una copia propia con avisos por ntfy.
 
-Las ampliaciones de alertas anteriores suelen titularse "Ampliación de información…" y enlazan a una ficha propia.
+Las ampliaciones y correcciones de alertas anteriores son entradas propias, con su propia ficha. Las alertas de un mismo caso comparten la referencia oficial del título (p. ej. `ES2026/711`): cada entrada enlaza a las anteriores de su caso con `link rel="related"`. Un caso puede abarcar varios productos.
 
 ## Últimas alertas
 

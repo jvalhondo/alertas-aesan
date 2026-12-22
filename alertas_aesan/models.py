@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass
 
-_REF_RE = re.compile(r"Ref\.\s*(ES\d{4}/\d+)", re.IGNORECASE)
-_UPDATE_ID_RE = re.compile(r"ampliacion|[_-]amp(?:[_-]|\d|$)", re.IGNORECASE)
-_UPDATE_TITLE_RE = re.compile(r"^\s*ampliaci[oó]n\b", re.IGNORECASE)
+# Sin exigir "Ref." delante: AESAN escribe "Ref. ES…", "Ref ES…", "Ref: ES…" o "Ref:ES…".
+_REF_RE = re.compile(r"\bES\s*(\d{4})\s*/\s*(\d+)", re.IGNORECASE)
+_UPDATE_ID_RE = re.compile(r"ampliacion|correc|[_-](?:amp|rev)(?:[_-]|\d|$)", re.IGNORECASE)
+_UPDATE_TITLE_RE = re.compile(r"^\s*(?:ampliaci[oó]n|correcci[oó]n)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -20,7 +21,7 @@ class Alert:
 
     @property
     def is_update(self) -> bool:
-        """Las ampliaciones de información sobre una alerta previa.
+        """Las ampliaciones de información y correcciones de errores sobre una alerta previa.
 
         AESAN no siempre usa "ampliacion" en el slug: también publica ampliaciones
         con "_amp" (p. ej. "2026_94_amp") o sin marca en el id (p. ej. "2026_86").
@@ -29,8 +30,13 @@ class Alert:
 
     @property
     def reference(self) -> str | None:
+        """Referencia oficial del caso (p. ej. "ES2026/087"), o None si el título no la lleva.
+
+        Es lo único que relaciona de forma fiable una ampliación con su alerta: el número
+        del id no sirve ("2026_46_Ampliacion" amplía la "2026_45").
+        """
         match = _REF_RE.search(self.title)
-        return match.group(1) if match else None
+        return f"ES{match.group(1)}/{int(match.group(2)):03d}" if match else None
 
     def to_dict(self) -> dict:
         return asdict(self)

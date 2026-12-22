@@ -47,8 +47,10 @@ class State:
     def knows(self, alert_id: str) -> bool:
         return alert_id in self.alerts
 
-    def add(self, alert: Alert, delivered: dict | None = None) -> None:
-        self.alerts[alert.id] = {**alert.to_dict(), "first_seen": now_iso(), "delivered": delivered or {}}
+    def add(self, alert: Alert, delivered: dict | None = None, first_seen: str | None = None) -> None:
+        self.alerts[alert.id] = {
+            **alert.to_dict(), "first_seen": first_seen or now_iso(), "delivered": delivered or {},
+        }
 
     def mark_delivered(self, alert_id: str, channel: str) -> None:
         self.alerts[alert_id]["delivered"][channel] = now_iso()

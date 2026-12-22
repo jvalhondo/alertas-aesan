@@ -46,10 +46,11 @@ def extract(settings: Settings, session: requests.Session | None = None) -> list
 
     bootstrap = state.is_empty()
     new = [a for a in found if not state.knows(a.id)]
+    seen_at = now_iso()  # la misma para toda la tanda: el feed la usa para saber qué alerta es anterior
     for alert in new:
         # En el primer arranque se marcan como ya enviadas para no mandar una avalancha.
         delivered = {BOOTSTRAP: now_iso()} if bootstrap else {}
-        state.add(alert, delivered)
+        state.add(alert, delivered, first_seen=seen_at)
     state.data.pop("last_run", None)  # sin marca de tiempo: solo hay commit si cambian las alertas
     state.prune(settings.max_alerts_kept)
     state.save()
