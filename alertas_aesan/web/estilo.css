@@ -44,18 +44,15 @@ a:hover { text-decoration-thickness: 2px; }
 .boton { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: .5rem 1.25rem; border: 2px solid var(--boton); border-radius: .5rem; background: var(--boton); color: var(--boton-texto); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .boton:hover { opacity: .87; }
 .boton.claro { background: transparent; color: var(--texto); border-color: currentColor; }
+.pista { margin-top: .9rem; }
 .nota { color: var(--suave); font-size: .95rem; margin-top: 1.25rem; }
-.ultima { background: #211d17; color: #fff; }
-.ultima a { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; padding-block: 1.1rem; text-decoration: none; }
-.ultima a:hover strong { text-decoration: underline; }
-.ultima span { color: #ffd43b; font-weight: 600; }
 
 section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .titular { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 3rem; margin-bottom: 1.5rem; }
 .titular p { color: var(--suave); margin-top: .6rem; max-width: 38rem; }
 .buscar { flex: 0 1 20rem; }
 .buscar label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: .35rem; }
-.buscar input { width: 100%; min-height: 48px; padding: .5rem 1rem; border: 2px solid var(--linea); border-radius: .75rem; background: var(--fondo); color: inherit; font: inherit; }
+.buscar input { width: 100%; min-height: 48px; padding: .5rem 1rem; border: 2px solid var(--suave); border-radius: .75rem; background: var(--fondo); color: inherit; font: inherit; }
 .alertas, .caso ul { list-style: none; padding: 0; }
 .alertas > li { border-top: 1px solid var(--linea); }
 .alertas > li:last-child { border-bottom: 1px solid var(--linea); }
@@ -78,9 +75,11 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .aviso { padding-block: 1.5rem; }
 .mas { margin-top: 1.5rem; }
 
-#telegram { background: var(--amarillo); }
-#telegram .lista { margin-top: 0; }
-#telegram .nota { color: inherit; }
+.ejemplo { margin: 0; padding: 1.5rem; background: var(--amarillo); border-radius: .75rem; }
+.ejemplo figcaption { font-weight: 700; margin-bottom: .9rem; }
+.mensaje { background: var(--fondo); border-radius: .75rem; padding: 1rem 1.25rem; white-space: pre-line; overflow-wrap: anywhere; }
+.ejemplo a { display: block; margin-top: .5rem; padding: .7rem 1rem; border-radius: .75rem; background: var(--fondo); font-weight: 600; text-align: center; }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 4rem; margin-top: 2.75rem; padding-top: 2.25rem; border-top: 1px solid var(--linea); }
 .banda { background: var(--banda); }
 .intro { font-size: 1.12rem; margin-top: .9rem; max-width: 42rem; }
 .direccion { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1rem; align-items: center; margin-top: 2rem; padding: 1.25rem 1.5rem 1.5rem; background: var(--amarillo); border-radius: .75rem; }
@@ -95,6 +94,10 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .grande { font-size: 1.8rem; margin-bottom: .5rem; }
 .lista { padding-left: 1.3rem; margin-top: .75rem; display: grid; gap: .6rem; }
 .lista code { font-size: .92em; }
+#automatizaciones { margin-top: 2.75rem; padding-top: 2.25rem; border-top: 1px solid var(--linea); }
+#automatizaciones p { margin-top: .4rem; }
+#automatizaciones .lista { margin-top: 0; }
+#automatizaciones pre { background: var(--fondo); }
 .dos details { margin-top: 1.25rem; }
 .dos details summary { cursor: pointer; font-weight: 600; padding-block: .5rem; }
 pre { margin: .5rem 0 0; padding: 1rem 1.25rem; overflow-x: auto; background: var(--banda); border-radius: .5rem; font: .9rem/1.5 ui-monospace, monospace; }
@@ -107,7 +110,7 @@ footer { border-top: 1px solid var(--linea); padding-block: 2.25rem; color: var(
 footer p + p { margin-top: .6rem; }
 
 @media (max-width: 760px) {
-  .presentacion, .dos, .pasos, .preguntas { grid-template-columns: minmax(0, 1fr); }
+  .presentacion, .dos, .opciones, .pasos, .preguntas { grid-template-columns: minmax(0, 1fr); }
   .portada { background: linear-gradient(0deg, var(--amarillo) 42vw, var(--fondo) 0); }
   .presentacion > div:first-child { padding: 2.25rem 0 2rem; }
   .imagen { padding: 0; width: min(100%, 24rem); margin-inline: auto; }

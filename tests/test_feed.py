@@ -245,3 +245,29 @@ def test_case_row_names_every_product_without_unfolding(tmp_path):
     visible, folded = page.split('<details class="caso">')
     assert "También en este caso: Pollo &lt;5 pimientas&gt;</p>" in visible
     assert folded.split("</details>")[0].count("<li>") == 2
+
+
+def test_index_puts_the_subscription_before_the_alerts(tmp_path):
+    state = make_state(tmp_path)
+    page = build_index(state, BASE, "canal_prueba")
+    cover = page[page.index("<h1>"):page.index("<main>")]
+    assert 'class="boton" href="https://t.me/canal_prueba"' in cover, "el botón va directo al canal"
+    assert "No incluye las alertas de «Alergias e intolerancias» ni de «Complementos alimenticios»." in cover
+    order = [page.index(f'id="{name}"') for name in ("telegram", "rss", "automatizaciones", "alertas", "preguntas", "codigo")]
+    assert order == sorted(order)
+    assert "en Telegram y RSS" in re.search("<title>(.*?)</title>", page).group(1)
+
+
+def test_telegram_example_is_the_real_message(tmp_path):
+    state = make_state(tmp_path)
+    state.add(Alert("2026_99", "toda-la-poblacion", "Alerta en <queso>", "2026-12-30", "https://www.aesan.gob.es/alertas/2026_99"))
+    page = build_index(state, BASE, "canal_prueba")
+    example = page.split('<figure class="ejemplo">')[1].split("</figure>")[0]
+    assert "Alerta en &lt;queso&gt;" in example and 'href="https://www.aesan.gob.es/alertas/2026_99"' in example
+    assert "<figure" not in build_index(State(str(tmp_path / "vacio.json")), BASE, "canal_prueba").split("<body>")[1]
+
+
+def test_index_without_telegram_does_not_mention_it(tmp_path):
+    page = build_index(make_state(tmp_path), BASE)
+    assert "t.me" not in page and "Telegram" not in page.split("<body>")[1]
+    assert "por RSS" in re.search("<title>(.*?)</title>", page).group(1)

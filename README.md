@@ -3,6 +3,7 @@
 **Feed RSS/Atom no oficial de las alertas alimentarias de AESAN** (Agencia Española de Seguridad Alimentaria y Nutrición) y avisos en el móvil cuando se publica una nueva: retiradas de productos por Listeria, Salmonella, cuerpos extraños… Por defecto vigila las alertas para toda la población; las de alergias y complementos se activan con `CATEGORIES`. AESAN no ofrece RSS ni API, así que este proyecto lee su [buscador de alertas](https://www.aesan.gob.es/alertas/buscador-alertas) cada 30 minutos.
 
 - **Feed Atom:** <https://jvalhondo.github.io/alertas-aesan/feed.xml>
+- **Canal de Telegram:** <https://t.me/alertas_alimentarias>
 - **Página web:** <https://jvalhondo.github.io/alertas-aesan/>
 - **Para agentes de IA:** <https://jvalhondo.github.io/alertas-aesan/llms.txt>
 
@@ -18,7 +19,7 @@ Si solo quieres consultarlas, están todas las guardadas (desde enero de 2025) e
 
 ### Canal de Telegram (público)
 
-El proyecto puede publicar cada alerta nueva en un canal público de Telegram, pensado para quien no quiere complicarse: se abre el enlace y se pulsa «Unirse». Solo publica el bot del proyecto y nadie ve quién está suscrito. La web enlaza el canal cuando está configurado (ver «Tareas habituales»).
+El proyecto publica cada alerta nueva en un canal público de Telegram, pensado para quien no quiere complicarse: se abre el enlace y se pulsa «Unirse». El canal es <https://t.me/alertas_alimentarias>. Solo publica el bot del proyecto. Los suscriptores no se ven entre ellos, pero los administradores del canal sí pueden ver la lista. La web enlaza el canal cuando está configurado (ver «Tareas habituales»).
 
 ### Avisos en el móvil con ntfy (tema privado)
 
@@ -143,6 +144,7 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
   3. En el canal, añade el bot como administrador con permiso para publicar mensajes.
   4. En GitHub, crea el secreto `TELEGRAM_BOT_TOKEN` y la variable `TELEGRAM_CHANNEL`.
   5. Lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**, para que la web enlace el canal. Si la última alerta tiene menos de 7 días, se publica en el canal como primer mensaje; las anteriores no se envían.
+- **Imágenes de perfil de Telegram**: están en `imagenes/telegram/` (`canal.png` para el canal y `bot.png` para el bot). La del canal se cambia editando el canal; la del bot, en @BotFather con `/setuserpic`.
 - **Cambiar el token de Telegram** (por ejemplo, si se ha filtrado): pide uno nuevo a @BotFather con `/token` y actualiza el secreto.
 - **Dejar de usar Telegram**: borra el secreto y la variable, y vuelve a publicar la web.
 - **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarían todas en la siguiente ejecución. Para evitarlo, carga antes su histórico (tarea siguiente).
