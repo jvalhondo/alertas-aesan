@@ -86,6 +86,7 @@ def test_index_has_discovery_metadata(tmp_path):
     page = build_index(make_state(tmp_path), BASE)
     assert f'<link rel="alternate" type="application/atom+xml" title="Alertas alimentarias AESAN" href="{BASE}feed.xml">' in page
     assert '<meta name="description"' in page
+    assert '<meta name="google-site-verification"' in page.split("</head>")[0], "sin ella se pierde Search Console"
     assert f'<meta property="og:url" content="{BASE}">' in page
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
     assert data["@type"] == "Dataset"
