@@ -7,7 +7,7 @@ on:
     - cron: "8,38 * * * *"  # evita el minuto 0, el más cargado en GitHub
   push:  # al fusionar un cambio de código, la web se publica sola; el commit del estado no toca esta carpeta
     branches: [main]
-    paths: ["alertas_aesan/**"]
+    paths: ["alertas_aesan/**", ".github/workflows/vigilar.yml"]
   workflow_dispatch:
     inputs:
       publicar:
@@ -117,6 +117,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
+          cache: pip
+
+      - run: pip install -r requirements.txt  # feed.py usa el mensaje del canal de Telegram, que importa requests
 
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
