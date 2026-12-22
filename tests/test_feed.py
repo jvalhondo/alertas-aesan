@@ -62,6 +62,7 @@ def test_empty_state_builds(tmp_path):
     assert root.findall("a:entry", NS) == []
     for name in ("index.html", "llms.txt", "sitemap.xml", "figtree.woff2", "icono.svg", "compartir.png"):
         assert (tmp_path / "site" / name).exists()
+    assert (tmp_path / "site" / "huella.txt").read_text().strip() == fingerprint(State(str(tmp_path / "state.json")))
 
 
 def test_index_has_discovery_metadata(tmp_path):

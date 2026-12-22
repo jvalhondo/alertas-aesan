@@ -28,7 +28,7 @@ USER_AGENT = "alertas-aesan-bot/0.1 (+aviso de alertas alimentarias)"
 def _list(value: str | None, default: list[str]) -> list[str]:
     if not value:
         return default
-    return [item.strip() for item in value.split(",") if item.strip()]
+    return [item.strip() for item in value.split(",") if item.strip()] or default
 
 
 def telegram_channel(value: str | None) -> str | None:

@@ -444,6 +444,8 @@ def write_site(state: State, out_dir: str, base_url: str, telegram: str | None =
         fh.write(build_llms_txt(state, base_url, telegram))
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(build_sitemap(state, base_url))
+    with open(os.path.join(out_dir, "huella.txt"), "w", encoding="utf-8") as fh:
+        fh.write(fingerprint(state) + "\n")  # la lee vigilar.yml para saber si lo publicado está al día
     for name in WEB_FILES:
         shutil.copyfile(os.path.join(WEB_DIR, name), os.path.join(out_dir, name))
     open(os.path.join(out_dir, ".nojekyll"), "w").close()

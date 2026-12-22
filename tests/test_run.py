@@ -182,3 +182,59 @@ def test_history_of_a_new_category_includes_first_page(tmp_path, monkeypatch):
     load_history(s, PagedSession(page_html("2025_5"), page_html("2025_4")))
     state = json.loads((tmp_path / "state.json").read_text())["alerts"]
     assert set(state) == {"2025_9", "2025_5", "2025_4"}
+
+
+def test_broken_card_fails_but_the_others_are_sent(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    run(s, FakeSession(page_html("2025_1")))
+    broken = page_html("2025_3").replace("3 enero 2025", "pronto")
+    assert run(s, FakeSession(broken + page_html("2025_2", "2025_1"))) == 1
+    assert [p["click"].rsplit("/", 1)[1] for p in sent] == ["2025_2"]
+
+
+def test_new_category_does_not_flood(tmp_path, monkeypatch):
+    from alertas_aesan.feed import feed_entries
+    from alertas_aesan.state import State
+
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    run(s, FakeSession(page_html("2025_1")))
+    s.categories = ["alergias"]
+    assert run(s, FakeSession(page_html("2025_3", "2025_2"))) == 0
+    assert sent == []
+    assert [e["id"] for e in feed_entries(State.load(s.state_path))] == ["2025_1"]
+    # A partir de ahí, lo nuevo de esa categoría sí se envía.
+    run(s, FakeSession(page_html("2025_4", "2025_3", "2025_2")))
+    assert [p["click"].rsplit("/", 1)[1] for p in sent] == ["2025_4"]
+
+
+def test_heartbeat_error_does_not_log_the_url(monkeypatch, caplog):
+    import requests
+
+    from alertas_aesan.monitor import heartbeat
+
+    def boom(url, **kwargs):
+        raise requests.ConnectionError(f"Max retries exceeded with url: {url}")
+
+    monkeypatch.setattr("alertas_aesan.monitor.requests.post", boom)
+    heartbeat("https://hc-ping.com/uuid-secreto", ok=True)
+    assert "ConnectionError" in caplog.text and "secreto" not in caplog.text
+
+
+def test_blank_categories_use_the_default(monkeypatch):
+    monkeypatch.setenv("CATEGORIES", " , ")
+    assert Settings.from_env().categories == ["toda-la-poblacion"]
+
+
+def test_alert_in_two_categories_is_sent_once(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    monkeypatch.setattr("alertas_aesan.__main__.time.sleep", lambda s: None)
+    s = settings(tmp_path)
+    run(s, FakeSession(page_html("2025_1")))
+    s.categories = ["toda-la-poblacion", "alergias"]  # la segunda, recién añadida, no debe tapar el aviso
+    run(s, FakeSession(page_html("2025_2", "2025_1")))
+    assert [p["click"].rsplit("/", 1)[1] for p in sent] == ["2025_2"]
