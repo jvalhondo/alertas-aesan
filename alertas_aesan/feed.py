@@ -1,4 +1,4 @@
-"""Feed Atom, página de historial, llms.txt y sitemap.xml, generados a partir del estado.
+"""Feed Atom, página web, llms.txt y sitemap.xml, generados a partir del estado.
 
 No es un canal del distribuidor: es una vista del estado. Se regenera entera en cada
 publicación, así que no necesita reintentos ni marcas de entrega.
@@ -15,6 +15,10 @@ import hashlib
 import html
 import json
 import os
+import re
+import shutil
+import string
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 from .config import CATEGORY_LABELS
@@ -28,10 +32,14 @@ MAX_ENTRIES = 50
 SOURCE_URL = "https://www.aesan.gob.es/alertas/buscador-alertas"
 REPO_URL = "https://github.com/jvalhondo/alertas-aesan"
 
+# Plantilla, estilo y ficheros estáticos de la página.
+WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+WEB_FILES = ("figtree.woff2", "figtree-LICENSE.txt", "icono.svg", "compartir.png")
+
 # Texto para buscadores y agentes de IA. Español primero (es el público), inglés para quien busque desde fuera.
 DESCRIPTION = (
     "Feed RSS/Atom no oficial con las alertas alimentarias de AESAN (Agencia Española de Seguridad "
-    "Alimentaria y Nutrición): retiradas de productos, alérgenos no declarados, Listeria, Salmonella… "
+    "Alimentaria y Nutrición): retiradas de productos por Listeria, Salmonella, fragmentos de vidrio… "
     "Se actualiza cada 30 minutos."
 )
 DESCRIPTION_EN = (
@@ -194,16 +202,82 @@ def _json_ld(base_url: str, updated: str) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
-def _row(alert: Alert) -> str:
-    badge = '<span class="upd">Actualización</span> ' if alert.is_update else ""
+# "Alerta por <motivo> en <producto> [procedente de <origen>]", con o sin "Ampliación de información sobre la".
+_TITLE_RE = re.compile(
+    r"(?:(?:Ampliaci[oó]n|Correcci[oó]n)\b.*?\balerta|Alerta) por (?P<motivo>.+?),? en (?P<producto>.+?)"
+    r"(?:,? procedentes? de (?P<origen>.+))?",
+    re.IGNORECASE,
+)
+_REF_SUFFIX_RE = re.compile(r"\s*\(\s*Ref[^)]*\)[\s.]*$", re.IGNORECASE)
+# "en el etiquetado de…", "en uno de los campos…": lo que sigue a "en" no es el producto.
+_NOT_PRODUCT_RE = re.compile(r"(?:el|la|los|las|un[oa]?|etiquetado)\b", re.IGNORECASE)
+
+
+def _capital(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def split_title(title: str) -> tuple[str, str | None, str | None]:
+    """(producto, motivo, origen) para la web. Si el título no sigue el patrón, va entero y sin motivo."""
+    text = _REF_SUFFIX_RE.sub("", title).strip().rstrip(".")
+    match = _TITLE_RE.fullmatch(text)
+    if not match or _NOT_PRODUCT_RE.match(match["producto"]):
+        return text, None, None
+    return _capital(match["producto"]), _capital(match["motivo"]), match["origen"]
+
+
+def _row(alert: Alert, in_case: bool = False) -> str:
+    product, reason, origin = split_title(alert.title)
+    badge = '<span class="upd">Actualización</span>' if alert.is_update else ""
+    reason_html = f'<p class="motivo">{html.escape(reason)}</p>' if reason else ""
+    details = [f"Origen: {origin}"] if origin else []
+    if alert.reference and not in_case:  # el caso ya la lleva en su cabecera
+        details.append(f"Ref. {alert.reference}")
+    details_html = f'<p class="datos">{html.escape(" · ".join(details))}</p>' if details else ""
     return (
-        f'<li><time datetime="{alert.date}">{_ddmmyyyy(alert.date)}</time> '
-        f'{badge}<a href="{html.escape(alert.url)}">{html.escape(alert.title)}</a></li>'
+        f'<li><article class="alerta"><time datetime="{alert.date}">{_ddmmyyyy(alert.date)}</time>'
+        f'<div>{badge}<h3><a href="{html.escape(alert.url)}">{html.escape(product)}</a></h3>'
+        f"{reason_html}{details_html}</div></article></li>"
     )
 
 
+def _latest(state: State) -> str:
+    """Franja con la alerta más reciente, debajo de la portada."""
+    latest = entries(state, limit=1)
+    if not latest:
+        return ""
+    alert = Alert.from_dict(latest[0])
+    product, reason, _ = split_title(alert.title)
+    text = f"{product}: {reason[:1].lower()}{reason[1:]}" if reason else product
+    label = "Última actualización" if alert.is_update else "Última alerta"
+    return (
+        f'<div class="ultima"><a class="ancho" href="{html.escape(alert.url)}">'
+        f"<span>{label} · {_ddmmyyyy(alert.date)}</span><strong>{html.escape(text)}</strong></a></div>"
+    )
+
+
+def _scope(state: State) -> str:
+    """Categorías de AESAN que no salen en la web, según las que hay en el estado.
+
+    Va junto a la lista: quien tenga una alergia no debe creer que aquí están sus alertas.
+    """
+    present = {e["category"] for e in state.alerts.values()}
+    missing = [f"«{label}»" for key, label in CATEGORY_LABELS.items() if key not in present]
+    if not missing or not present:
+        return ""
+    return (
+        f"<p>No están las que AESAN clasifica en {' ni en '.join(missing)}: "
+        f'consúltalas en <a href="{SOURCE_URL}">su buscador</a>.</p>'
+    )
+
+
+def _web(name: str) -> str:
+    with open(os.path.join(WEB_DIR, name), encoding="utf-8") as fh:
+        return fh.read()
+
+
 def build_index(state: State, base_url: str) -> str:
-    """Historial: cada caso con varias alertas sale una vez, a la altura de la más reciente."""
+    """Página web: cada caso con varias alertas sale una vez, a la altura de la más reciente."""
     base_url = base_url.rstrip("/") + "/"
     grouped = cases(state)
     rows = []
@@ -215,60 +289,32 @@ def build_index(state: State, base_url: str) -> str:
             rows.append(_row(alert))
         elif alert.reference not in done:
             done.add(alert.reference)
-            inner = "\n".join(_row(Alert.from_dict(e)) for e in reversed(group))
+            inner = "\n".join(_row(Alert.from_dict(e), in_case=True) for e in reversed(group))
             rows.append(
-                f'<li class="case">Caso {alert.reference} · {len(group)} alertas relacionadas\n<ul>\n{inner}\n</ul></li>'
+                f'<li class="case"><p>Caso {alert.reference} · {len(group)} alertas relacionadas</p>\n'
+                f"<ul>\n{inner}\n</ul></li>"
             )
-    items = "\n".join(rows) or "<li>Aún no hay alertas.</li>"
-    feed_url = html.escape(base_url + "feed.xml")
-    page_url = html.escape(base_url)
-    description = html.escape(DESCRIPTION)
-    return f"""<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{FEED_TITLE} · feed RSS/Atom no oficial</title>
-<meta name="description" content="{description}">
-<link rel="canonical" href="{page_url}">
-<link rel="alternate" type="application/atom+xml" title="{FEED_TITLE}" href="{feed_url}">
-<link rel="alternate" type="text/plain" title="llms.txt" href="{page_url}llms.txt">
-<link rel="sitemap" type="application/xml" href="{page_url}sitemap.xml">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="es_ES">
-<meta property="og:site_name" content="alertas-aesan">
-<meta property="og:title" content="{FEED_TITLE} (feed RSS/Atom no oficial)">
-<meta property="og:description" content="{description}">
-<meta property="og:url" content="{page_url}">
-<meta name="twitter:card" content="summary">
-<script type="application/ld+json">
-{_json_ld(base_url, _last_updated(state))}
-</script>
-<style>
-body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #222; }}
-li {{ margin: .6rem 0; }}
-time {{ color: #666; font-variant-numeric: tabular-nums; margin-right: .3rem; }}
-.upd {{ font-size: .8em; background: #eef; border-radius: .3em; padding: 0 .4em; }}
-.case {{ color: #666; }}
-.case ul {{ border-left: 3px solid #dde; padding-left: 1.5rem; }}
-.feed {{ display: inline-block; margin: .5rem 0 1rem; }}
-small {{ color: #666; }}
-</style>
-</head>
-<body>
-<h1>{FEED_TITLE}</h1>
-<p>{description}</p>
-<p lang="en"><small>{html.escape(DESCRIPTION_EN)}</small></p>
-<a class="feed" href="{feed_url}">Suscribirse al feed (Atom)</a>
-<ul>
-{items}
-</ul>
-<p><small>Fuente: <a href="{SOURCE_URL}">buscador de alertas de AESAN</a>.
-En caso de duda, prevalece la ficha oficial. Proyecto independiente, sin relación con AESAN:
-<a href="{REPO_URL}">código en GitHub</a>.</small></p>
-</body>
-</html>
-"""
+    feed_url = base_url + "feed.xml"
+    quoted_feed = urllib.parse.quote(feed_url, safe="")
+    return string.Template(_web("pagina.html")).substitute(
+        titulo=FEED_TITLE,
+        descripcion=html.escape(DESCRIPTION),
+        descripcion_en=html.escape(DESCRIPTION_EN),
+        base=html.escape(base_url),
+        feed=html.escape(feed_url),
+        feedly=f"https://feedly.com/i/subscription/feed%2F{quoted_feed}",
+        inoreader=f"https://www.inoreader.com/?add_feed={quoted_feed}",
+        fuente=SOURCE_URL,
+        repo=REPO_URL,
+        json_ld=_json_ld(base_url, _last_updated(state)),
+        estilo=_web("estilo.css"),
+        guion=_web("guion.js"),
+        ilustracion=_web("productos.svg"),
+        ultima=_latest(state),
+        alertas="\n".join(rows) or "<li>Aún no hay alertas.</li>",
+        alcance=_scope(state),
+        maximo=MAX_ENTRIES,
+    )
 
 
 def build_llms_txt(state: State, base_url: str) -> str:
@@ -325,6 +371,8 @@ def write_site(state: State, out_dir: str, base_url: str) -> None:
         fh.write(build_llms_txt(state, base_url))
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(build_sitemap(state, base_url))
+    for name in WEB_FILES:
+        shutil.copyfile(os.path.join(WEB_DIR, name), os.path.join(out_dir, name))
     open(os.path.join(out_dir, ".nojekyll"), "w").close()
 
 

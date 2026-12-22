@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$titulo · avisos y feed RSS no oficial</title>
+<meta name="description" content="$descripcion">
+<link rel="canonical" href="$base">
+<link rel="alternate" type="application/atom+xml" title="$titulo" href="$feed">
+<link rel="alternate" type="text/plain" title="llms.txt" href="${base}llms.txt">
+<link rel="sitemap" type="application/xml" href="${base}sitemap.xml">
+<link rel="icon" type="image/svg+xml" href="icono.svg">
+<link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#ffd43b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3b3212" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="alertas-aesan">
+<meta property="og:title" content="$titulo (web y feed RSS no oficiales)">
+<meta property="og:description" content="$descripcion">
+<meta property="og:url" content="$base">
+<meta property="og:image" content="${base}compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alimentos envasados; uno lleva una etiqueta de aviso">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+$json_ld
+</script>
+<style>
+$estilo</style>
+</head>
+<body>
+<div class="portada">
+<header class="ancho cabecera">
+<a class="marca" href="$base">Alertas alimentarias</a>
+<nav aria-label="Secciones"><a href="#alertas">Alertas</a><a href="#recibir">Cómo recibirlas</a><a href="#preguntas">Preguntas</a></nav>
+</header>
+<div class="ancho presentacion">
+<div>
+<h1>Entérate cuando se retire un alimento en España</h1>
+<p class="entradilla">Aquí están las alertas alimentarias que publica AESAN, la agencia española de seguridad alimentaria. Miramos su web cada 30 minutos y puedes recibir las nuevas sin registrarte aquí. Es una web independiente, no oficial.</p>
+<p class="botones"><a class="boton" href="#recibir">Recibir las alertas</a><a class="boton claro" href="#alertas">Ver las últimas</a></p>
+</div>
+$ilustracion</div>
+</div>
+$ultima
+<main>
+<section id="alertas"><div class="ancho">
+<div class="titular">
+<div><h2>Últimas alertas</h2>
+<p>Pulsa en una alerta para ver en la web de AESAN las marcas, los lotes y las fechas afectadas.</p>$alcance</div>
+<div class="buscar" role="search" hidden><label for="buscar">Buscar en esta lista</label><input id="buscar" type="search" placeholder="Queso, listeria, Francia…" autocomplete="off"></div>
+</div>
+<ul class="alertas">
+$alertas
+</ul>
+<p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Aquí solo están las más recientes: para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
+<p class="mas"><a href="$fuente">Ver alertas anteriores en AESAN</a></p>
+</div></section>
+<section id="recibir" class="banda"><div class="ancho">
+<h2>Cómo recibir las alertas nuevas</h2>
+<div class="vias">
+<ol class="pasos">
+<li><h3>Elige un lector de noticias (RSS)</h3><p>Es una app que reúne lo que publican las webs que sigues. Feedly e Inoreader funcionan en el móvil y en el ordenador. Si ya usas otro, también sirve.</p></li>
+<li><h3>Añade esta web</h3><p>Ábrela directamente en tu lector:</p>
+<p class="botones"><a class="boton" href="$feedly">Seguir en Feedly</a><a class="boton" href="$inoreader">Seguir en Inoreader</a></p>
+<p style="margin-top:1.25rem">O copia esta dirección y pégala en cualquier otro:</p>
+<div class="direccion"><code id="direccion">$feed</code><button class="boton claro" id="copiar" type="button" aria-live="polite" hidden>Copiar</button></div></li>
+<li><h3>Activa las notificaciones</h3><p>Si tu lector las ofrece, te avisará en el móvil. Si no, verás las alertas nuevas al abrirlo.</p></li>
+</ol>
+<div class="otras">
+<div><h3>En Home Assistant</h3><p>Añade la misma dirección en la integración <a href="https://www.home-assistant.io/integrations/feedreader/">Feedreader</a> y crea tus propias automatizaciones.</p></div>
+<div><h3>Para programas y agentes de IA</h3><p>Hay un <a href="$feed">feed Atom</a> estándar y un resumen en <a href="${base}llms.txt">llms.txt</a>. El <a href="$repo">código es abierto</a>.</p></div>
+</div>
+</div>
+</div></section>
+<section id="preguntas"><div class="ancho">
+<h2>Preguntas frecuentes</h2>
+<div class="preguntas">
+<div><h3>¿Qué hago si tengo el producto en casa?</h3><p>No lo consumas hasta comprobar la marca y el lote en la ficha de AESAN, y sigue lo que indique. Si ya lo has comido y te encuentras mal, acude a un centro de salud.</p></div>
+<div><h3>¿Están todas las alertas?</h3><p>No. Esta web enseña hasta $maximo, las más recientes desde que empezó a funcionar en diciembre de 2026. El histórico completo está en el <a href="$fuente">buscador de AESAN</a>.</p></div>
+<div><h3>¿Qué es una actualización?</h3><p>AESAN amplía o corrige algunas alertas, por ejemplo al añadir lotes o productos. Las que comparten referencia oficial aparecen juntas, como un mismo caso.</p></div>
+<div><h3>¿Es una web oficial?</h3><p>No. Es un proyecto independiente, sin relación con AESAN. Si algo no coincide, vale lo que diga la ficha oficial.</p></div>
+</div>
+</div></section>
+</main>
+<footer><div class="ancho">
+<p>Fuente: <a href="$fuente">buscador de alertas de AESAN</a>. Proyecto independiente con <a href="$repo">código en GitHub</a>.</p>
+<p lang="en">$descripcion_en</p>
+</div></footer>
+<script>
+$guion</script>
+</body>
+</html>

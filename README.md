@@ -1,9 +1,9 @@
 # Alertas AESAN: feed RSS/Atom de alertas alimentarias
 
-**Feed RSS/Atom no oficial de las alertas alimentarias de AESAN** (Agencia Española de Seguridad Alimentaria y Nutrición) y avisos en el móvil cuando se publica una nueva: retiradas de productos, alérgenos no declarados, Listeria, Salmonella, cuerpos extraños… AESAN no ofrece RSS ni API, así que este proyecto lee su [buscador de alertas](https://www.aesan.gob.es/alertas/buscador-alertas) cada 30 minutos.
+**Feed RSS/Atom no oficial de las alertas alimentarias de AESAN** (Agencia Española de Seguridad Alimentaria y Nutrición) y avisos en el móvil cuando se publica una nueva: retiradas de productos por Listeria, Salmonella, cuerpos extraños… Por defecto vigila las alertas para toda la población; las de alergias y complementos se activan con `CATEGORIES`. AESAN no ofrece RSS ni API, así que este proyecto lee su [buscador de alertas](https://www.aesan.gob.es/alertas/buscador-alertas) cada 30 minutos.
 
 - **Feed Atom:** <https://jvalhondo.github.io/alertas-aesan/feed.xml>
-- **Historial web:** <https://jvalhondo.github.io/alertas-aesan/>
+- **Página web:** <https://jvalhondo.github.io/alertas-aesan/>
 - **Para agentes de IA:** <https://jvalhondo.github.io/alertas-aesan/llms.txt>
 
 > **English:** unofficial RSS/Atom feed of food safety alerts and product recalls from AESAN, the Spanish Agency for Food Safety and Nutrition (Spain's food safety authority). AESAN has no RSS feed or API, so this project scrapes its alert search page every 30 minutes and publishes new alerts at <https://jvalhondo.github.io/alertas-aesan/feed.xml>. Not affiliated with AESAN; the official alert page always prevails.
@@ -14,7 +14,7 @@
 
 Añade `https://jvalhondo.github.io/alertas-aesan/feed.xml` a cualquier lector de feeds: Feedly, Inoreader, NetNewsWire, Thunderbird… o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes, cada una con su fecha, su categoría y el enlace a la ficha oficial en AESAN.
 
-Si solo quieres consultarlas, el historial está en <https://jvalhondo.github.io/alertas-aesan/>.
+Si solo quieres consultarlas, están en <https://jvalhondo.github.io/alertas-aesan/>, con un buscador y los pasos para suscribirse.
 
 ### Avisos en el móvil con ntfy (tema privado)
 
@@ -43,10 +43,10 @@ Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que not
 | Estado | `data/state.json` | Alertas vistas y qué canales las han recibido. Se guarda en el propio repositorio. |
 | Distribuidor | `alertas_aesan/distributor.py` | Envía lo pendiente a cada canal y reintenta los fallos en la siguiente ejecución. |
 | Canales | `alertas_aesan/channels/` | Hoy, ntfy. Añadir otro canal es escribir una clase con `name` y `send(alert)`. |
-| Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom), `index.html`, `llms.txt` y `sitemap.xml` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. |
+| Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom), `index.html`, `llms.txt` y `sitemap.xml` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. La plantilla, el estilo y las imágenes de la página están en `alertas_aesan/web/`. |
 | Monitor | `alertas_aesan/monitor.py` | Latido externo opcional y aviso técnico si algo falla. |
 
-En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta". En el feed, cada ampliación es una entrada propia con enlaces a las alertas anteriores del mismo caso (misma referencia oficial, p. ej. `ES2026/711`); en el historial web, las alertas de un mismo caso salen agrupadas.
+En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta". En el feed, cada ampliación es una entrada propia con enlaces a las alertas anteriores del mismo caso (misma referencia oficial, p. ej. `ES2026/711`); en la página web, las alertas de un mismo caso salen agrupadas.
 
 ## Configuración en GitHub
 
@@ -131,7 +131,7 @@ Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio
 - **Cambiar el tema de ntfy** (por ejemplo, si se ha filtrado): crea uno nuevo largo y aleatorio, actualiza el secreto `NTFY_TOPIC` y pasa el nombre nuevo a quien esté suscrito.
 - **Vigilar otras categorías**: cambia la variable `CATEGORIES` (ver la tabla de configuración). Ojo: las alertas que ya están en la primera página de la categoría nueva se enviarán todas en la siguiente ejecución.
 - **Empezar de cero sin avalancha de avisos**: borra `data/state.json`. La siguiente ejecución marca todo lo existente como visto sin enviar nada.
-- **Publicar la web tras cambiar `feed.py`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**.
+- **Publicar la web tras cambiar `feed.py` o `alertas_aesan/web/`**: el feed solo se vuelve a publicar cuando hay alertas nuevas. Si cambias el aspecto o los metadatos de la página, lanza el workflow a mano marcando **Publicar el feed aunque no haya alertas nuevas**.
 - **Renovar el token de cron-job.org** (caduca hacia diciembre de 2027; GitHub avisa por email unos días antes):
   1. En GitHub, **Settings (de tu cuenta) → Developer settings → Personal access tokens → Fine-grained tokens**. Abre el token actual y pulsa **Regenerate token**, o crea uno nuevo con *Repository access: Only select repositories → alertas-aesan*, permiso **Actions: Read and write** y caducidad de un año.
   2. En cron-job.org, edita el trabajo y cambia la cabecera `Authorization: Bearer <token>` por el token nuevo.

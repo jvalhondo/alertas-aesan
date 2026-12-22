@@ -2,8 +2,9 @@ import xml.etree.ElementTree as ET
 
 import json
 import re
+from pathlib import Path
 
-from alertas_aesan.feed import ATOM_NS, MAX_ENTRIES, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, write_site
+from alertas_aesan.feed import ATOM_NS, MAX_ENTRIES, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, split_title, write_site
 from alertas_aesan.models import Alert
 from alertas_aesan.state import State
 
@@ -50,7 +51,7 @@ def test_fingerprint_ignores_runs_and_deliveries(tmp_path):
 
 def test_index_escapes_and_links_feed(tmp_path):
     page = build_index(make_state(tmp_path), BASE)
-    assert "paté &amp; queso &lt;España&gt;" in page
+    assert "Paté &amp; queso &lt;España&gt;" in page
     assert f'href="{BASE}feed.xml"' in page
     assert "Actualización</span>" in page
 
@@ -59,7 +60,7 @@ def test_empty_state_builds(tmp_path):
     write_site(State(str(tmp_path / "state.json")), str(tmp_path / "site"), BASE)
     root = ET.parse(tmp_path / "site" / "feed.xml").getroot()
     assert root.findall("a:entry", NS) == []
-    for name in ("index.html", "llms.txt", "sitemap.xml"):
+    for name in ("index.html", "llms.txt", "sitemap.xml", "figtree.woff2", "icono.svg", "compartir.png"):
         assert (tmp_path / "site" / name).exists()
 
 
@@ -155,7 +156,7 @@ def test_index_groups_by_case(tmp_path):
     page = build_index(state, BASE)
     assert "Caso ES2026/711 · 3 alertas relacionadas" in page
     assert "Caso ES2026/712" not in page
-    order = re.findall(r'href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
+    order = re.findall(r'<h3><a href="https://www.aesan.gob.es/alertas/(\d{4}_\w+)"', page)
     assert order == ["2026_87_ampliacion", "2026_86", "2026_87", "2026_88"]
 
 
@@ -168,3 +169,40 @@ def test_case_keeps_alerts_that_no_longer_fit_in_the_feed(tmp_path):
     assert related(atom_entries(state)["2027_99_amp"]) == ["2026_87", "2026_86"]
     assert "Caso ES2026/711 · 3 alertas relacionadas" in build_index(state, BASE)
     assert fingerprint(state) != before
+
+
+def test_split_title():
+    assert split_title("Alerta por posible presencia de Listeria en queso fresco, procedente de España. (Ref.ES2026/1)") == (
+        "Queso fresco", "Posible presencia de Listeria", "España")
+    assert split_title("Ampliación de información sobre la alerta por presencia de semillas, tóxicas, en paté (Ref. ES2026/2)") == (
+        "Paté", "Presencia de semillas, tóxicas", None)
+    # Si no se puede separar con seguridad, el título va entero
+    for title in ("Advertencia para personas con alergia al huevo: presencia de huevo en surimi",
+                  "Alerta por presencia de sulfitos en el etiquetado de gamba", "Otra alerta"):
+        assert split_title(title) == (title, None, None)
+
+
+def test_split_title_keeps_all_the_information_of_real_alerts():
+    """Con los títulos reales de AESAN: lo que se separa vuelve a dar el título, sin perder nada."""
+    alerts = json.loads((Path(__file__).parent / "fixtures" / "historico_aesan.json").read_text(encoding="utf-8"))
+    split = 0
+    for title in (a["title"] for a in alerts):
+        product, reason, origin = split_title(title)
+        assert product
+        if reason is None:
+            assert product in title
+            continue
+        split += 1
+        joined = f"{reason} en {product}" + (f" de {origin}" if origin else "")
+        plain = re.sub(r",? procedentes? de ", " de ", title).replace(", en ", " en ").lower()
+        assert joined.lower() in plain
+    assert split > 100
+
+
+def test_index_says_which_categories_are_missing(tmp_path):
+    state = make_state(tmp_path)
+    page = build_index(state, BASE)
+    assert "«Alergias e intolerancias» ni en «Complementos alimenticios»" in page
+    for category in ("alergias", "complementos"):
+        state.add(Alert(category, category, "Otra alerta", "2026-12-19", f"https://www.aesan.gob.es/alertas/{category}"))
+    assert "No están las que" not in build_index(state, BASE)
