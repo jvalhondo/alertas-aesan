@@ -11,7 +11,7 @@ from .models import Alert
 
 # Marcas de `delivered` que no son canales: la alerta no se envía a ninguno.
 BOOTSTRAP = "bootstrap"  # ya estaba publicada en el primer arranque
-HISTORY = "historico"  # cargada después con el comando `historico`; tampoco sale en el feed
+HISTORY = "historico"  # cargada después (comando `historico` o categoría recién añadida); tampoco sale en el feed
 
 
 def now_iso() -> str:

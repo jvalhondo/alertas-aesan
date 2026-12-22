@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 import time
-from urllib.parse import urljoin
+from collections.abc import Sequence
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -20,12 +21,20 @@ MONTHS = {
 
 MAX_HISTORY_PAGES = 100  # tope de seguridad: hoy el histórico son unas pocas páginas
 
-_ID_RE = re.compile(r"^/alertas/(\d{4}_[\w-]+)$")
+# Cualquier nombre de ficha: AESAN no sigue un formato fijo ("2026_94_amp2", "2026_46_Ampliacion"…).
+_ID_RE = re.compile(r"^/alertas/([^/]+)$")
 _DATE_RE = re.compile(r"(\d{1,2})\s+([A-Za-zÁÉÍÓÚáéíóú]+)\s+(\d{4})")
 
 
 class ExtractionError(RuntimeError):
-    """La web no respondió o su HTML ya no tiene el formato esperado."""
+    """La web no respondió o su HTML ya no tiene el formato esperado.
+
+    `alerts` lleva las que sí se pudieron leer: una tarjeta rara no debe retrasar el aviso de las demás.
+    """
+
+    def __init__(self, message: str, alerts: Sequence[Alert] = ()):
+        super().__init__(message)
+        self.alerts = list(alerts)
 
 
 def parse_date(text: str) -> str:
@@ -40,15 +49,19 @@ def parse_date(text: str) -> str:
 
 
 def parse_listing(html: str, category: str) -> list[Alert]:
-    """Devuelve las alertas del listado, de la más reciente a la más antigua, sin duplicados."""
+    """Devuelve las alertas del listado, de la más reciente a la más antigua, sin duplicados.
+
+    Si alguna tarjeta no se entiende, lanza ExtractionError con las demás en `alerts`.
+    """
     soup = BeautifulSoup(html, "html.parser")
     alerts: list[Alert] = []
     seen: set[str] = set()
+    problems: list[str] = []
     for card in soup.select("a.seeMoreCard[href]"):
-        href = card["href"].strip()
-        path = href.replace(BASE_URL, "")
+        path = urlsplit(urljoin(BASE_URL, card["href"].strip())).path.rstrip("/")
         match = _ID_RE.match(path)
         if not match:
+            problems.append(f"Enlace de alerta no reconocido: {card['href']!r}")
             continue
         alert_id = match.group(1)
         if alert_id in seen:
@@ -58,16 +71,24 @@ def parse_listing(html: str, category: str) -> list[Alert]:
         date_el = card.select_one(".seeMoreCard-heading__value")
         title = " ".join((text_el.get_text() if text_el else card.get("title", "")).split())
         if not title or date_el is None:
-            raise ExtractionError(f"Tarjeta de alerta incompleta: {alert_id}")
+            problems.append(f"Tarjeta de alerta incompleta: {alert_id}")
+            continue
+        try:
+            date = parse_date(date_el.get_text())
+        except ExtractionError as exc:
+            problems.append(f"{alert_id}: {exc}")
+            continue
         alerts.append(
             Alert(
                 id=alert_id,
                 category=category,
                 title=title,
-                date=parse_date(date_el.get_text()),
+                date=date,
                 url=urljoin(BASE_URL, path),
             )
         )
+    if problems:
+        raise ExtractionError("; ".join(problems), alerts)
     return alerts
 
 

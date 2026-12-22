@@ -15,6 +15,7 @@ import hashlib
 import html
 import json
 import os
+import pathlib
 import re
 import shutil
 import string
@@ -108,10 +109,15 @@ def _previous(entry: dict, grouped: dict[str, list[dict]]) -> list[Alert]:
 
 
 def fingerprint(state: State) -> str:
-    """Cambia solo si cambia algo que se ve en el feed o en la web (no con last_run ni con las entregas)."""
+    """Cambia solo si cambian las alertas que se ven o el código (no con last_run ni con las entregas)."""
     fields = ("id", "category", "title", "date", "url", "first_seen")
     data = [{k: e[k] for k in fields} for e in entries(state)]
-    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    digest = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode())
+    # Todo el paquete, sin elegir ficheros: alguna publicación de más no molesta; una de menos, sí.
+    package = pathlib.Path(__file__).parent
+    for path in sorted([*package.rglob("*.py"), *(package / "web").iterdir()]):
+        digest.update(path.relative_to(package).as_posix().encode() + b"\0" + path.read_bytes())
+    return digest.hexdigest()
 
 
 def _kind(alert: Alert) -> str:
@@ -462,6 +468,8 @@ def write_site(state: State, out_dir: str, base_url: str, telegram: str | None =
         fh.write(build_llms_txt(state, base_url, telegram))
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(build_sitemap(state, base_url))
+    with open(os.path.join(out_dir, "huella.txt"), "w", encoding="utf-8") as fh:
+        fh.write(fingerprint(state) + "\n")  # la lee vigilar.yml para saber si lo publicado está al día
     for name in WEB_FILES:
         shutil.copyfile(os.path.join(WEB_DIR, name), os.path.join(out_dir, name))
     open(os.path.join(out_dir, ".nojekyll"), "w").close()

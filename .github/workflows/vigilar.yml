@@ -5,6 +5,9 @@ on:
   # El cron de GitHub se queda de respaldo: GitHub descarta muchas franjas y solo arranca unas pocas veces al día.
   schedule:
     - cron: "8,38 * * * *"  # evita el minuto 0, el más cargado en GitHub
+  push:  # al fusionar un cambio de código, la web se publica sola; el commit del estado no toca esta carpeta
+    branches: [main]
+    paths: ["alertas_aesan/**"]
   workflow_dispatch:
     inputs:
       publicar:
@@ -29,6 +32,10 @@ jobs:
       feed_changed: ${{ steps.guardar.outputs.feed_changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Lo último de la rama, no el commit de cuando se pidió la ejecución: si esperó a que acabara
+          # otra, o se relanza a mano, ese commit no tiene el estado más reciente y se repetirían avisos.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -67,8 +74,14 @@ jobs:
       - name: Guardar estado
         id: guardar
         if: always()
+        env:
+          HUELLA_ANTES: ${{ steps.antes.outputs.huella }}
+          WEB: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
-          if [ "$(python -m alertas_aesan.feed --fingerprint)" != "${{ steps.antes.outputs.huella }}" ]; then
+          huella="$(python -m alertas_aesan.feed --fingerprint)"
+          # La huella publicada detecta un despliegue anterior fallido y lo repite. Si no se puede leer, no cuenta.
+          publicada="$(curl -fsSL --max-time 20 "$WEB/huella.txt" || true)"
+          if [ "$huella" != "$HUELLA_ANTES" ] || { [[ "$publicada" =~ ^[0-9a-f]{64}$ ]] && [ "$huella" != "$publicada" ]; }; then
             echo "feed_changed=true" >> "$GITHUB_OUTPUT"
           fi
           git config user.name "alertas-aesan-bot"
@@ -78,15 +91,19 @@ jobs:
             echo "Sin cambios en el estado"
           else
             git commit -m "estado: actualizar alertas vistas"
-            git pull --rebase
-            git push
+            # Si alguien sube algo justo entre medias, se reintenta: sin guardar el estado se repetirían los avisos.
+            for intento in 1 2 3; do
+              git pull --rebase && git push && exit 0
+              sleep 5
+            done
+            exit 1
           fi
 
   # Regenera el feed Atom y la página de historial en GitHub Pages.
-  # Solo cuando hay alertas nuevas o si se lanza a mano marcando "publicar", para no desplegar cada 30 minutos.
+  # Solo cuando hay alertas nuevas, cambia el código o se lanza a mano marcando "publicar", para no desplegar cada 30 minutos.
   generar-feed:
     needs: vigilar
-    if: always() && (needs.vigilar.outputs.feed_changed == 'true' || inputs.publicar)
+    if: always() && (needs.vigilar.outputs.feed_changed == 'true' || github.event_name == 'push' || inputs.publicar)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
