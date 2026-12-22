@@ -11,8 +11,8 @@
 <link rel="sitemap" type="application/xml" href="${base}sitemap.xml">
 <link rel="icon" type="image/svg+xml" href="icono.svg">
 <link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#ffd43b" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#3b3212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="alertas-aesan">
@@ -31,19 +31,27 @@ $json_ld
 $estilo</style>
 </head>
 <body>
-<div class="portada">
-<header class="ancho cabecera">
-<a class="marca" href="$base">Alertas alimentarias</a>
-<nav aria-label="Secciones"><a href="#alertas">Alertas</a><a href="#recibir">Cómo recibirlas</a><a href="#preguntas">Preguntas</a></nav>
-</header>
-<div class="ancho presentacion">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-rss" viewBox="0 0 24 24"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-app" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3M11 18.5h2"/></symbol>
+<symbol id="i-pegar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.500V5.500a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M14.5 11.500v6m-3-3h6"/></symbol>
+<symbol id="i-aviso" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.500H4S6 15 6 10M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-casa" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5.5 9v11.500h13V9M12 20.500V16m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></symbol>
+<symbol id="i-codigo" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M13.5 5l-3 14"/></symbol>
+</svg>
+<header class="cabecera"><div class="ancho">
+<a class="marca" href="$base"><img src="icono.svg" alt="" width="30" height="30">Alertas alimentarias</a>
+<nav aria-label="Secciones"><a href="#alertas">Alertas</a><a href="#rss">RSS</a><a href="#domotica">Domótica</a><a href="#preguntas">Preguntas</a></nav>
+</div></header>
+<div class="portada"><div class="ancho presentacion">
 <div>
-<h1>Entérate cuando se retire un alimento en España</h1>
-<p class="entradilla">Aquí están las alertas alimentarias que publica AESAN, la agencia española de seguridad alimentaria. Miramos su web cada 30 minutos y puedes recibir las nuevas sin registrarte aquí. Es una web independiente, no oficial.</p>
-<p class="botones"><a class="boton" href="#recibir">Recibir las alertas</a><a class="boton claro" href="#alertas">Ver las últimas</a></p>
+<h1>Alertas alimentarias en España</h1>
+<p class="entradilla">Los avisos sobre alimentos que publica AESAN, la Agencia Española de Seguridad Alimentaria y Nutrición. Consúltalos aquí o recíbelos por RSS cuando salga uno nuevo.</p>
+<p class="botones"><a class="boton" href="#rss"><svg class="i"><use href="#i-rss"/></svg>Recibir por RSS</a><a class="boton claro" href="#alertas">Ver las alertas</a></p>
+<p class="nota">Web independiente, no oficial. Se actualiza cada 30 minutos.</p>
 </div>
-$ilustracion</div>
-</div>
+<div class="imagen">$ilustracion</div>
+</div></div>
 $ultima
 <main>
 <section id="alertas"><div class="ancho">
@@ -57,35 +65,59 @@ $alertas
 <p class="aviso" id="sin-resultados" role="status" hidden>Ninguna alerta de esta lista coincide. Para descartar un producto, míralo también en el <a href="$fuente">buscador de AESAN</a>.</p>
 <p class="mas"><a href="$fuente">Abrir el buscador de AESAN</a></p>
 </div></section>
-<section id="recibir" class="banda"><div class="ancho">
-<h2>Cómo recibir las alertas nuevas</h2>
-<div class="vias">
+<section id="rss" class="banda"><div class="ancho">
+<h2>Recibe las alertas por RSS</h2>
+<p class="intro">RSS es una forma gratuita de seguir una web: una app la revisa por ti y te enseña lo nuevo. No tienes que registrarte aquí ni darnos ningún dato.</p>
+<div class="direccion"><p id="etiqueta-rss"><svg class="i"><use href="#i-rss"/></svg>Dirección RSS de esta web</p><code id="direccion" aria-labelledby="etiqueta-rss">$feed</code><button class="boton" id="copiar" type="button" aria-live="polite" hidden>Copiar</button></div>
 <ol class="pasos">
-<li><h3>Elige un lector de noticias (RSS)</h3><p>Es una app que reúne lo que publican las webs que sigues. Feedly e Inoreader funcionan en el móvil y en el ordenador. Si ya usas otro, también sirve.</p></li>
-<li><h3>Añade esta web</h3><p>Ábrela directamente en tu lector:</p>
-<p class="botones"><a class="boton" href="$feedly">Seguir en Feedly</a><a class="boton" href="$inoreader">Seguir en Inoreader</a></p>
-<p style="margin-top:1.25rem">O copia esta dirección y pégala en cualquier otro:</p>
-<div class="direccion"><code id="direccion">$feed</code><button class="boton claro" id="copiar" type="button" aria-live="polite" hidden>Copiar</button></div></li>
-<li><h3>Activa las notificaciones</h3><p>Si tu lector las ofrece, te avisará en el móvil. Si no, verás las alertas nuevas al abrirlo.</p></li>
+<li><svg class="i"><use href="#i-app"/></svg><h3>1. Instala un lector RSS</h3><p>Si no tienes ninguno, <a href="https://feeder.co/">Feeder</a> tiene versión gratuita para iPhone, Android y ordenador, con avisos en el móvil.</p></li>
+<li><svg class="i"><use href="#i-pegar"/></svg><h3>2. Añade esta web</h3><p>Copia la dirección RSS de arriba. En el lector, busca la opción de añadir un feed o una web y pégala.</p></li>
+<li><svg class="i"><use href="#i-aviso"/></svg><h3>3. Activa los avisos</h3><p>Permite las notificaciones cuando la app te lo pida. En Feeder puedes elegir cada cuánto se revisa la web: 30 minutos es lo más rápido en la versión gratuita.</p></li>
 </ol>
-<div class="otras">
-<div><h3>En Home Assistant</h3><p>Añade la misma dirección en la integración <a href="https://www.home-assistant.io/integrations/feedreader/">Feedreader</a> y crea tus propias automatizaciones.</p></div>
-<div><h3>Para programas y agentes de IA</h3><p>Hay un <a href="$feed">feed Atom</a> estándar y un resumen en <a href="${base}llms.txt">llms.txt</a>. El <a href="$repo">código es abierto</a>.</p></div>
-</div>
+<p class="nota">¿Ya usas otro lector? La misma dirección sirve, aunque algunos solo envían avisos al móvil en su versión de pago. No tenemos relación con Feeder.</p>
+</div></section>
+<section id="domotica"><div class="ancho dos">
+<div><svg class="i grande"><use href="#i-casa"/></svg><h2>Domótica</h2>
+<p class="intro">Si tienes la casa conectada, puedes usar las alertas en tus automatizaciones: un aviso en el móvil, un mensaje en un altavoz o lo que prefieras.</p></div>
+<div><h3>Home Assistant</h3>
+<ol class="lista">
+<li>Entra en Ajustes, Dispositivos y servicios, y pulsa «Añadir integración».</li>
+<li>Busca <a href="https://www.home-assistant.io/integrations/feedreader/">Feedreader</a> y pega la <a href="#rss">dirección RSS</a> de esta web.</li>
+<li>Crea una automatización que se active con el evento <code>feedreader</code>. Se lanza con cada alerta nueva.</li>
+</ol>
+<details><summary>Ver una automatización de ejemplo</summary>
+<pre><code>alias: Alerta alimentaria nueva
+triggers:
+  - trigger: event
+    event_type: feedreader
+    event_data:
+      feed_url: "$feed"
+actions:
+  - action: notify.notify
+    data:
+      title: Alerta alimentaria
+      message: "{{ trigger.event.data.title }}"</code></pre></details></div>
+</div></section>
+<section id="preguntas" class="banda"><div class="ancho">
+<h2>Sobre esta web</h2>
+<div class="preguntas">
+<div><h3>¿Es una web oficial?</h3><p>No. Es un proyecto independiente, sin relación con AESAN. Si algo no coincide, vale lo que diga la ficha oficial.</p></div>
+<div><h3>¿De dónde salen las alertas?</h3><p>Del <a href="$fuente">buscador de AESAN</a>, que revisamos cada 30 minutos. Cada alerta enlaza a su ficha oficial.</p></div>
+<div><h3>¿Qué alertas aparecen?</h3><p>Las publicadas desde $desde en las categorías que seguimos. Para cualquier otra, usa el buscador de AESAN.</p></div>
+<div><h3>¿Por qué algunas salen agrupadas?</h3><p>Porque son del mismo caso. AESAN a veces amplía o corrige una alerta, y todas comparten la misma referencia oficial.</p></div>
+<div><h3>¿Hay que pagar o registrarse?</h3><p>No. La web es gratuita y no tiene publicidad ni usa cookies.</p></div>
+<div><h3>¿Qué hago si tengo un producto afectado?</h3><p>Esta web solo recopila los avisos y no da recomendaciones. Abre la ficha de la alerta y sigue lo que indique AESAN.</p></div>
 </div>
 </div></section>
-<section id="preguntas"><div class="ancho">
-<h2>Preguntas frecuentes</h2>
-<div class="preguntas">
-<div><h3>¿Qué hago si tengo el producto en casa?</h3><p>No lo consumas hasta comprobar la marca y el lote en la ficha de AESAN, y sigue lo que indique. Si ya lo has comido y te encuentras mal, acude a un centro de salud.</p></div>
-<div><h3>¿Están todas las alertas?</h3><p>Están las publicadas desde $desde en las categorías que seguimos. Para cualquier otra, usa el <a href="$fuente">buscador de AESAN</a>.</p></div>
-<div><h3>¿Qué es una actualización?</h3><p>AESAN amplía o corrige algunas alertas, por ejemplo al añadir lotes o productos. Las que comparten referencia oficial aparecen juntas, como un mismo caso.</p></div>
-<div><h3>¿Es una web oficial?</h3><p>No. Es un proyecto independiente, sin relación con AESAN. Si algo no coincide, vale lo que diga la ficha oficial.</p></div>
-</div>
+<section id="codigo"><div class="ancho dos">
+<div><svg class="i grande"><use href="#i-codigo"/></svg><h2>Código abierto</h2></div>
+<div><p>El código de este proyecto es público. Puedes ver cómo funciona, proponer mejoras o montar tu propia copia.</p>
+<p class="botones"><a class="boton claro" href="$repo">Ver el código en GitHub</a></p>
+<p class="nota">Para programas y agentes de IA: <a href="$feed">feed Atom</a> y <a href="${base}llms.txt">llms.txt</a>.</p></div>
 </div></section>
 </main>
 <footer><div class="ancho">
-<p>Fuente: <a href="$fuente">buscador de alertas de AESAN</a>. Proyecto independiente con <a href="$repo">código en GitHub</a>.</p>
+<p>Fuente: <a href="$fuente">buscador de alertas de AESAN</a>. Proyecto independiente, no oficial.</p>
 <p lang="en">$descripcion_en</p>
 </div></footer>
 <script>

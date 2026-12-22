@@ -12,7 +12,7 @@
 
 ### Feed RSS/Atom (público, sin registro)
 
-Añade `https://jvalhondo.github.io/alertas-aesan/feed.xml` a cualquier lector de feeds: Feedly, Inoreader, NetNewsWire, Thunderbird… o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes, cada una con su fecha, su categoría y el enlace a la ficha oficial en AESAN.
+Añade `https://jvalhondo.github.io/alertas-aesan/feed.xml` a cualquier lector de feeds: Feeder, Inoreader, NetNewsWire, Thunderbird… o a Home Assistant con la integración *Feedreader*. Muestra las 50 alertas más recientes, cada una con su fecha, su categoría y el enlace a la ficha oficial en AESAN.
 
 Si solo quieres consultarlas, están todas las guardadas (desde enero de 2025) en <https://jvalhondo.github.io/alertas-aesan/>, con un buscador y los pasos para suscribirse.
 
@@ -25,7 +25,7 @@ El proyecto también manda cada alerta nueva como notificación a un tema de [nt
 
 Cada aviso lleva el título de la alerta, la fecha y un botón para abrir la ficha completa en AESAN. La app guarda el historial de avisos recibidos.
 
-Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que notifique las entradas nuevas.
+Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que notifique las entradas nuevas. La web recomienda [Feeder](https://feeder.co) porque su plan gratuito incluye avisos en el móvil. No enlaza a Feedly: en diciembre de 2026 su enlace directo respondía «Feed not found» con este feed.
 
 ### Para agentes de IA y programas
 
