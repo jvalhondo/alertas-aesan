@@ -37,6 +37,10 @@ class ExtractionError(RuntimeError):
         self.alerts = list(alerts)
 
 
+class SourceDownError(ExtractionError):
+    """AESAN no responde (sin conexión, tiempo agotado o error 5xx). Suele arreglarse solo."""
+
+
 def parse_date(text: str) -> str:
     match = _DATE_RE.search(text or "")
     if not match:
@@ -102,8 +106,9 @@ def fetch_category(
     """Descarga una página de la categoría; por defecto la primera, la única que se vigila.
 
     Si AESAN no responde, se reintenta una sola vez tras `retry_pause` segundos:
-    un corte puntual de su web no debe dar una ejecución fallida. Si el segundo
-    intento también falla, se lanza ExtractionError como siempre.
+    un corte puntual de su web no debe retrasar los avisos. Si el segundo intento
+    también falla, se lanza SourceDownError, o ExtractionError si AESAN responde con
+    un error 4xx: eso no es una caída, sino que la dirección ha cambiado o nos bloquea.
     """
     http = session or requests.Session()
     for attempt in (1, 2):
@@ -118,7 +123,9 @@ def fetch_category(
             break
         except requests.RequestException as exc:
             if attempt == 2:
-                raise ExtractionError(f"No se pudo leer AESAN ({category}): {exc}") from exc
+                down = exc.response is None or exc.response.status_code >= 500
+                error = SourceDownError if down else ExtractionError
+                raise error(f"No se pudo leer AESAN ({category}): {exc}") from exc
             time.sleep(retry_pause)
     alerts = parse_listing(response.text, category)
     if not alerts:
