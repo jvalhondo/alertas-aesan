@@ -1,5 +1,8 @@
 import json
 
+import pytest
+import requests
+
 from alertas_aesan.__main__ import run
 from alertas_aesan.channels.ntfy import format_message
 from alertas_aesan.config import Settings
@@ -119,7 +122,7 @@ def test_buscar_and_enviar_separately(tmp_path, listing_html, monkeypatch):
     del state["alerts"]["2026_94"]
     (tmp_path / "state.json").write_text(json.dumps(state))
 
-    assert extract(s, FakeSession(listing_html)) == []
+    assert extract(s, FakeSession(listing_html)) == ([], [])
     assert sent == [], "buscar no envía nada"
     assert send(s) == []
     assert len(sent) == 1 and sent[0]["click"].endswith("/alertas/2026_94")
@@ -238,3 +241,60 @@ def test_alert_in_two_categories_is_sent_once(tmp_path, monkeypatch):
     s.categories = ["toda-la-poblacion", "alergias"]  # la segunda, recién añadida, no debe tapar el aviso
     run(s, FakeSession(page_html("2025_2", "2025_1")))
     assert [p["click"].rsplit("/", 1)[1] for p in sent] == ["2025_2"]
+
+
+class DownSession:
+    """AESAN responde con un error HTTP o, sin `status`, no responde."""
+
+    def __init__(self, status=None):
+        self.status = status
+
+    def get(self, *args, **kwargs):
+        if self.status is None:
+            raise requests.ReadTimeout("Read timed out")
+        response = requests.Response()
+        response.status_code = self.status
+        return response
+
+
+@pytest.fixture
+def pings(monkeypatch):
+    """Latidos enviados: True si es de éxito, False si es de fallo."""
+    sent = []
+    monkeypatch.setattr("alertas_aesan.__main__.heartbeat", lambda url, ok, detail="": sent.append(ok))
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: None)
+    monkeypatch.setattr("alertas_aesan.extractor.time.sleep", lambda s: None)
+    return sent
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_outage_neither_fails_nor_sends_a_heartbeat(tmp_path, pings, caplog, status):
+    s = settings(tmp_path, healthcheck_url="https://hc.example/x")
+    assert run(s, DownSession(status)) == 0
+    assert pings == [], "ni éxito ni fallo: si la caída dura, avisa healthchecks.io"
+    assert "No se pudo leer AESAN" in caplog.text
+
+
+def test_outage_fails_if_nobody_watches_the_heartbeat(tmp_path, pings):
+    assert run(settings(tmp_path), DownSession()) == 1
+
+
+def test_client_error_is_not_an_outage(tmp_path, pings):
+    s = settings(tmp_path, healthcheck_url="https://hc.example/x")
+    assert run(s, DownSession(404)) == 1
+    assert pings == [False]
+
+
+def test_outage_does_not_hide_a_failed_send(tmp_path, pings, monkeypatch):
+    s = settings(tmp_path, healthcheck_url="https://hc.example/x")
+    monkeypatch.setattr("alertas_aesan.__main__.send", lambda s: ["ntfy caído"])
+    assert run(s, DownSession()) == 1
+    assert pings == [False]
+
+
+def test_send_alone_never_reports_success(tmp_path, pings):
+    from alertas_aesan.__main__ import COMMANDS
+
+    s = settings(tmp_path, healthcheck_url="https://hc.example/x")
+    assert COMMANDS["enviar"](s) == 0
+    assert pings == [], "taparía una caída de AESAN detectada por buscar"

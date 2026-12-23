@@ -73,7 +73,7 @@ En **Settings → Secrets and variables → Actions**:
 | `TELEGRAM_BOT_TOKEN` | Secret | No | Token del bot que publica en el canal de Telegram. Va junto con `TELEGRAM_CHANNEL`. |
 | `TELEGRAM_CHANNEL` | Variable | No | Nombre público del canal, p. ej. `@mi_canal`. La web lo enlaza. |
 | `NTFY_OPS_TOPIC` | Secret | No | Tema aparte para avisos técnicos (web cambiada, envío fallido). |
-| `HEALTHCHECK_URL` | Secret | No | URL de un servicio como healthchecks.io; avisa si el proceso deja de ejecutarse. |
+| `HEALTHCHECK_URL` | Secret | No | URL de un servicio como healthchecks.io; avisa si pasan 12 horas sin poder leer AESAN (ver «Cuándo avisa de un fallo»). |
 | `CATEGORIES` | Variable | No | `toda-la-poblacion` (por defecto), `alergias`, `complementos`, separadas por comas. |
 | `NTFY_SERVER` | Variable | No | Servidor ntfy propio. Por defecto `https://ntfy.sh`. |
 
@@ -131,14 +131,23 @@ Para quien retome el proyecto sin recordar nada. Los detalles técnicos y las re
 2. **Historial de commits**: los commits `estado: actualizar alertas vistas` los hace el bot cada vez que aparece una alerta nueva. Si AESAN ha publicado alertas y no hay commits recientes, algo falla.
 3. **El feed** (`https://jvalhondo.github.io/alertas-aesan/`) debe mostrar las últimas alertas de la web de AESAN.
 
-Si una ejecución falla, GitHub manda un email a quien es dueño del repositorio. Si están configurados, también llegan un aviso al tema `NTFY_OPS_TOPIC` y un aviso de healthchecks.io cuando las ejecuciones dejan de llegar.
+### Cuándo avisa de un fallo
+
+- **AESAN no responde un rato** (tiempo agotado, sin conexión o error 5xx): no avisa nadie. La ejecución sale en verde, con un `WARNING` en el log, y la siguiente lo vuelve a intentar.
+- **AESAN lleva unas 12 horas sin responder, o el proceso ha dejado de ejecutarse**: avisa healthchecks.io, porque solo recibe un latido cuando se ha podido leer AESAN. El margen se configura allí, en el *Schedule* del check: **Period 30 minutos, Grace Time 12 horas**.
+- **Cualquier otro fallo** (AESAN ha cambiado su web, no se puede enviar a un canal, falla la publicación): la ejecución falla y GitHub manda un email en el momento. Si falla la búsqueda o el envío, también avisan healthchecks.io y el tema `NTFY_OPS_TOPIC`, si están configurados.
+
+Sin `HEALTHCHECK_URL`, una caída de AESAN también hace fallar la ejecución: si no, nadie se enteraría.
+
+Con ese margen, healthchecks.io puede no notar que cron-job.org ha dejado de funcionar, porque el cron de GitHub sigue mandando algún latido. Para eso, activa en el trabajo de cron-job.org los avisos por email de fallo y de desactivación.
 
 ### Si deja de funcionar
 
 | Síntoma | Causa probable | Qué hacer |
 | --- | --- | --- |
 | Falla con "El listado no tiene alertas", "Tarjeta de alerta incompleta" o "Enlace de alerta no reconocido" | AESAN ha cambiado el HTML de su web. Si solo falla alguna tarjeta, las demás se siguen enviando. | Guarda las tarjetas de la página actual en `tests/fixtures/`, ajusta los selectores de `alertas_aesan/extractor.py` y comprueba con `pytest`. |
-| Falla con "No se pudo leer AESAN" de vez en cuando | La web de AESAN estuvo caída un rato. | Nada: la siguiente ejecución lo recoge. Solo hay que mirarlo si se repite durante horas. |
+| healthchecks.io avisa de que no llegan latidos | AESAN lleva horas sin responder ("No se pudo leer AESAN" en el log) o el workflow no se ejecuta. | Abre el buscador de AESAN en el navegador. Si va bien, mira en Actions si hay ejecuciones y qué dice su log: AESAN puede estar bloqueando a GitHub. |
+| Falla con "No se pudo leer AESAN" y un error 4xx | La dirección del buscador ha cambiado o AESAN rechaza las peticiones. | Comprueba la dirección en el navegador y ajusta `alertas_aesan/config.py`. |
 | El workflow aparece como desactivado | GitHub desactiva los workflows programados de repos públicos tras 60 días sin actividad. | **Actions → Vigilar alertas AESAN → Enable workflow**, y lánzalo a mano. |
 | Ya no hay ejecuciones `workflow_dispatch` cada 30 minutos | El token de cron-job.org ha caducado o se ha revocado (cron-job.org mostrará errores `401`), o el trabajo de cron-job.org está desactivado. | Renueva el token (ver «Tareas habituales») o reactiva el trabajo en cron-job.org. Mientras tanto, el cron de GitHub sigue lanzando unas pocas ejecuciones al día. |
 | Falla al enviar a ntfy | ntfy.sh caído o tema cambiado. | Revisa el secreto `NTFY_TOPIC`. Los envíos fallidos se reintentan solos durante 7 días. |
