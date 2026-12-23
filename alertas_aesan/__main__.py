@@ -11,13 +11,14 @@ from __future__ import annotations
 import logging
 import sys
 import time
+from collections.abc import Sequence
 
 import requests
 
 from .channels import Channel, NtfyChannel, TelegramChannel
 from .config import Settings
 from .distributor import distribute
-from .extractor import ExtractionError, fetch_category, fetch_history
+from .extractor import ExtractionError, SourceDownError, fetch_category, fetch_history
 from .monitor import heartbeat, ops_alert
 from .state import BOOTSTRAP, HISTORY, State, now_iso
 
@@ -33,17 +34,20 @@ def build_channels(settings: Settings) -> list[Channel]:
     return channels
 
 
-def extract(settings: Settings, session: requests.Session | None = None) -> list[str]:
-    """Lee AESAN y guarda en el estado las alertas nuevas. Devuelve los errores."""
+def extract(settings: Settings, session: requests.Session | None = None) -> tuple[list[str], list[str]]:
+    """Lee AESAN y guarda en el estado las alertas nuevas. Devuelve los errores y, aparte, las caídas de AESAN."""
     http = session or requests.Session()
     state = State.load(settings.state_path)
     errors: list[str] = []
+    outages: list[str] = []
     found = []
     for i, category in enumerate(settings.categories):
         if i:
             time.sleep(2)  # pausa entre peticiones por respeto a la web
         try:
             found.extend(fetch_category(category, http))
+        except SourceDownError as exc:
+            outages.append(str(exc))
         except ExtractionError as exc:
             errors.append(str(exc))
             found.extend(exc.alerts)
@@ -67,7 +71,7 @@ def extract(settings: Settings, session: requests.Session | None = None) -> list
     state.prune(settings.max_alerts_kept)
     state.save()
     log.info("Alertas leídas: %d, nuevas: %d%s", len(found), len(new), " (arranque inicial)" if bootstrap else "")
-    return errors
+    return errors, outages
 
 
 def load_history(settings: Settings, session: requests.Session | None = None) -> list[str]:
@@ -106,29 +110,44 @@ def send(settings: Settings) -> list[str]:
     return errors + distribute(State.load(settings.state_path), channels, settings.retry_days)
 
 
-def report(settings: Settings, errors: list[str]) -> int:
-    """Aviso técnico y latido. Devuelve el código de salida."""
+def report(settings: Settings, errors: list[str], outages: Sequence[str] = ()) -> int:
+    """Aviso técnico y latido. Devuelve el código de salida.
+
+    Una caída de AESAN no es un fallo ni un éxito: no se manda latido, y si dura más que el margen
+    configurado en healthchecks.io, avisa ese servicio. Sin latido nadie se enteraría, así que cuenta como error.
+    """
+    if outages and not settings.healthcheck_url:
+        errors = [*errors, *outages]
+        outages = ()
+    for outage in outages:
+        log.warning("%s. Se reintenta en la próxima ejecución.", outage)
     if errors:
         detail = "\n".join(errors)
         log.error(detail)
         ops_alert(settings.ntfy_server, settings.ntfy_ops_topic, detail)
         heartbeat(settings.healthcheck_url, ok=False, detail=detail)
         return 1
-    heartbeat(settings.healthcheck_url, ok=True)
+    if not outages:
+        heartbeat(settings.healthcheck_url, ok=True)
     return 0
+
+
+def report_send(settings: Settings, errors: list[str]) -> int:
+    """Como `report`, pero sin latido de éxito: solo leer AESAN demuestra que la vigilancia funciona."""
+    return report(settings, errors) if errors else 0
 
 
 def run(settings: Settings, session: requests.Session | None = None) -> int:
     """Ejecución completa: buscar, enviar e informar."""
-    errors = extract(settings, session)
+    errors, outages = extract(settings, session)
     errors.extend(send(settings))
-    return report(settings, errors)
+    return report(settings, errors, outages)
 
 
 COMMANDS = {
     "todo": run,
-    "buscar": lambda s: report(s, extract(s)),
-    "enviar": lambda s: report(s, send(s)),
+    "buscar": lambda s: report(s, *extract(s)),
+    "enviar": lambda s: report_send(s, send(s)),
     "historico": lambda s: report(s, load_history(s)),
 }
 
