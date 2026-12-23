@@ -14,7 +14,7 @@ def format_message(alert: Alert) -> dict:
     category = CATEGORY_LABELS.get(alert.category, alert.category)
     return {
         "title": f"AESAN · {kind}",
-        "message": f"{alert.title}\n\n{day}/{month}/{year} · {category}",
+        "message": f"{alert.title}\n\nFuente: AESAN, ficha del {day}/{month}/{year}\nCategoría: {category}",
         "click": alert.url,
         "tags": ["information_source"] if alert.is_update else ["warning"],
         "priority": 3,  # normal: sin sonido de alarma

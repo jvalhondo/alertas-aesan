@@ -291,3 +291,24 @@ def test_index_without_telegram_does_not_mention_it(tmp_path):
     page = build_index(make_state(tmp_path), BASE)
     assert "t.me" not in page and "Telegram" not in page.split("<body>")[1]
     assert "por RSS" in re.search("<title>(.*?)</title>", page).group(1)
+
+
+def test_every_alert_cites_aesan_and_its_date(tmp_path):
+    """Condiciones del aviso legal de AESAN: fuente, fecha y contenido sin alterar."""
+    state = make_state(tmp_path)
+    root = ET.fromstring(build_atom(state, BASE))
+    for entry in root.findall("a:entry", NS):
+        stored = next(e for e in state.alerts.values() if e["url"] == entry.find("a:id", NS).text)
+        day = "/".join(reversed(stored["date"].split("-")))
+        assert entry.find("a:title", NS).text == stored["title"]
+        assert entry.find("a:author/a:name", NS).text == "AESAN"
+        assert f"Fuente: AESAN, ficha del {day}" in entry.find("a:rights", NS).text
+    page = build_index(state, BASE)
+    footer = page[page.index("<footer>"):]
+    assert "aviso-legal" in footer and "Última ficha recogida: " in footer
+
+
+def test_corrections_are_not_called_updates(tmp_path):
+    state = State(str(tmp_path / "state.json"))
+    add_case(state, "2026_5_correccion", "Corrección de errores sobre la alerta por X en queso", "2026-12-18", "2026-12-18T10:00:00+00:00")
+    assert 'class="upd">Corrección</span>' in build_index(state, BASE)

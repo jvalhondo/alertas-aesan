@@ -17,7 +17,7 @@ def format_message(alert: Alert) -> dict:
     day, month, year = alert.date[8:10], alert.date[5:7], alert.date[0:4]
     category = CATEGORY_LABELS.get(alert.category, alert.category)
     return {
-        "text": f"<b>{kind}</b>\n\n{html.escape(alert.title)}\n\n{day}/{month}/{year} · {html.escape(category)}",
+        "text": f"<b>{kind}</b>\n\n{html.escape(alert.title)}\n\nFuente: AESAN, ficha del {day}/{month}/{year}\nCategoría: {html.escape(category)}",
         "parse_mode": "HTML",
         "link_preview_options": {"is_disabled": True},
         "reply_markup": {"inline_keyboard": [[{"text": "Ver la ficha en AESAN", "url": alert.url}]]},

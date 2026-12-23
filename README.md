@@ -1,6 +1,6 @@
 # Alertas AESAN: feed RSS/Atom de alertas alimentarias
 
-**Feed RSS/Atom no oficial de las alertas alimentarias de AESAN** (Agencia Española de Seguridad Alimentaria y Nutrición) y avisos en el móvil cuando se publica una nueva: retiradas de productos por Listeria, Salmonella, cuerpos extraños… Por defecto vigila las alertas para toda la población; las de alergias y complementos se activan con `CATEGORIES`. AESAN no ofrece RSS ni API, así que este proyecto lee su [buscador de alertas](https://www.aesan.gob.es/alertas/buscador-alertas) cada 30 minutos.
+**Feed RSS/Atom no oficial de las alertas alimentarias de AESAN** (Agencia Española de Seguridad Alimentaria y Nutrición) y avisos en el móvil cuando se publica una nueva, por Listeria, Salmonella, cuerpos extraños… Por defecto vigila las alertas para toda la población; las de alergias y complementos se activan con `CATEGORIES`. AESAN no ofrece RSS ni API, así que este proyecto lee su [buscador de alertas](https://www.aesan.gob.es/alertas/buscador-alertas) cada 30 minutos.
 
 - **Feed Atom:** <https://jvalhondo.github.io/alertas-aesan/feed.xml>
 - **Canal de Telegram:** <https://t.me/alertas_alimentarias>
@@ -38,6 +38,16 @@ Si quieres avisos en el móvil sin pedir el tema, usa un lector de feeds que not
 - `llms.txt` resume en Markdown qué es el feed, cómo leerlo y las últimas alertas (convención [llms.txt](https://llmstxt.org/)).
 - `index.html` declara el feed con `<link rel="alternate" type="application/atom+xml">` y lleva metadatos schema.org (`Dataset`) en JSON-LD.
 - Pide el feed como mucho cada 30 minutos: no cambia más a menudo.
+
+## Fuente y condiciones de uso de los datos
+
+Los títulos, fechas y enlaces de las alertas son de [AESAN](https://www.aesan.gob.es/alertas/buscador-alertas), que permite reutilizarlos según su [aviso legal](https://www.aesan.gob.es/aviso-legal). El proyecto cumple así sus tres condiciones:
+
+- **No desnaturalizar la información:** los títulos no se reescriben. Telegram, ntfy y el feed llevan el título oficial entero; la web lo separa en producto, motivo y origen, y lo dice.
+- **Citar la fuente:** cada aviso cita a AESAN y enlaza a su ficha.
+- **Indicar la fecha de la última actualización:** cada aviso lleva la fecha de su ficha. AESAN publica una ficha nueva, con su propia fecha, cuando amplía o corrige una alerta.
+
+Si reutilizas estos datos, tienes que cumplir las mismas condiciones. El diseño y los logos de AESAN no se usan.
 
 ## Cómo funciona
 
@@ -135,7 +145,7 @@ Con ese margen, healthchecks.io puede no notar que cron-job.org ha dejado de fun
 
 | Síntoma | Causa probable | Qué hacer |
 | --- | --- | --- |
-| Falla con "El listado no tiene alertas", "Tarjeta de alerta incompleta" o "Enlace de alerta no reconocido" | AESAN ha cambiado el HTML de su web. Si solo falla alguna tarjeta, las demás se siguen enviando. | Guarda la página actual en `tests/fixtures/`, ajusta los selectores de `alertas_aesan/extractor.py` y comprueba con `pytest`. |
+| Falla con "El listado no tiene alertas", "Tarjeta de alerta incompleta" o "Enlace de alerta no reconocido" | AESAN ha cambiado el HTML de su web. Si solo falla alguna tarjeta, las demás se siguen enviando. | Guarda las tarjetas de la página actual en `tests/fixtures/`, ajusta los selectores de `alertas_aesan/extractor.py` y comprueba con `pytest`. |
 | healthchecks.io avisa de que no llegan latidos | AESAN lleva horas sin responder ("No se pudo leer AESAN" en el log) o el workflow no se ejecuta. | Abre el buscador de AESAN en el navegador. Si va bien, mira en Actions si hay ejecuciones y qué dice su log: AESAN puede estar bloqueando a GitHub. |
 | Falla con "No se pudo leer AESAN" y un error 4xx | La dirección del buscador ha cambiado o AESAN rechaza las peticiones. | Comprueba la dirección en el navegador y ajusta `alertas_aesan/config.py`. |
 | El workflow aparece como desactivado | GitHub desactiva los workflows programados de repos públicos tras 60 días sin actividad. | **Actions → Vigilar alertas AESAN → Enable workflow**, y lánzalo a mano. |
