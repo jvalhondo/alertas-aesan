@@ -33,6 +33,9 @@ FEED_SUBTITLE = "Alertas publicadas por la Agencia Española de Seguridad Alimen
 MAX_ENTRIES = 50  # solo del feed; la web enseña todo el estado
 RECENT_ROWS = 5  # filas de la web a la vista; el resto va en un desplegable
 SOURCE_URL = "https://www.aesan.gob.es/alertas/buscador-alertas"
+# Condiciones de reutilización de AESAN: permite reproducir y modificar la información, también con fines
+# comerciales, si se cita la fuente y la fecha de actualización y no se desnaturaliza el contenido.
+LICENSE_URL = "https://www.aesan.gob.es/aviso-legal"
 REPO_URL = "https://github.com/jvalhondo/alertas-aesan"
 
 # Plantilla, estilo y ficheros estáticos de la página.
@@ -213,6 +216,7 @@ def _json_ld(base_url: str, updated: str) -> str:
         "spatialCoverage": {"@type": "Place", "name": "España"},
         "dateModified": updated,
         "isBasedOn": SOURCE_URL,
+        "license": LICENSE_URL,
         "creator": {"@type": "Organization", "name": "alertas-aesan", "url": REPO_URL},
         "distribution": [
             {"@type": "DataDownload", "encodingFormat": "application/atom+xml", "contentUrl": base_url + "feed.xml"},
@@ -399,6 +403,7 @@ def build_index(state: State, base_url: str, telegram: str | None = None) -> str
         base=html.escape(base_url),
         feed=html.escape(feed_url),
         fuente=SOURCE_URL,
+        licencia=LICENSE_URL,
         repo=REPO_URL,
         json_ld=_json_ld(base_url, _last_updated(state)),
         estilo=_web("estilo.css"),

@@ -92,6 +92,7 @@ def test_index_has_discovery_metadata(tmp_path):
     assert data["@type"] == "Dataset"
     assert data["distribution"][0]["contentUrl"] == BASE + "feed.xml"
     assert data["dateModified"] == _feed_updated(tmp_path)
+    assert data["license"] == "https://www.aesan.gob.es/aviso-legal"
 
 
 def _feed_updated(tmp_path):
