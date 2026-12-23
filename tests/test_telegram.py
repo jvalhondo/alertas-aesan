@@ -44,7 +44,7 @@ def test_message_is_escaped_and_links_to_aesan():
     assert url == f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     assert payload["chat_id"] == "@canal"
     assert "queso &lt;curado&gt; &amp; tierno" in payload["text"]
-    assert "21/12/2026 · Toda la población" in payload["text"]
+    assert "Fuente: AESAN, ficha del 21/12/2026" in payload["text"]
     assert payload["reply_markup"]["inline_keyboard"][0][0]["url"].endswith("/alertas/2026_1")
 
 

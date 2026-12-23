@@ -45,7 +45,7 @@ WEB_FILES = ("figtree.woff2", "figtree-LICENSE.txt", "icono.svg", "compartir.png
 # Texto para buscadores y agentes de IA. Español primero (es el público), inglés para quien busque desde fuera.
 DESCRIPTION = (
     "Feed RSS/Atom no oficial con las alertas alimentarias de AESAN (Agencia Española de Seguridad "
-    "Alimentaria y Nutrición): retiradas de productos por Listeria, Salmonella, fragmentos de vidrio… "
+    "Alimentaria y Nutrición): avisos por Listeria, Salmonella, fragmentos de vidrio… "
     "Se actualiza cada 30 minutos."
 )
 DESCRIPTION_EN = (
@@ -54,7 +54,7 @@ DESCRIPTION_EN = (
 )
 # Lo que enseñan Google y las tarjetas al compartir: qué consigue la persona, no el formato.
 WEB_DESCRIPTION = (
-    "Recibe gratis {via} las alertas alimentarias que publica AESAN: productos con Listeria, Salmonella, "
+    "Recibe gratis {via} las alertas alimentarias que publica AESAN: avisos por Listeria, Salmonella, "
     "fragmentos de vidrio y otros riesgos. Web independiente, no oficial."
 )
 KEYWORDS = [
@@ -163,6 +163,7 @@ def build_atom(state: State, base_url: str) -> bytes:
     author = sub(feed, "author")
     sub(author, "name", "alertas-aesan")
     sub(author, "uri", REPO_URL)
+    sub(feed, "rights", f"Fuente: AESAN. Información reutilizada según su aviso legal: {LICENSE_URL}")
     sub(feed, "generator", "alertas-aesan", uri=REPO_URL)
 
     for entry in items:
@@ -178,6 +179,12 @@ def build_atom(state: State, base_url: str) -> bytes:
         sub(item, "published", _published(alert.date))
         sub(item, "updated", _updated(entry))
         sub(item, "category", term=alert.category, label=category)
+        # La fuente y la fecha de cada ficha van en author y rights, y no en summary: el texto de una entrada
+        # ya publicada no cambia.
+        source = sub(item, "author")
+        sub(source, "name", "AESAN")
+        sub(source, "uri", SOURCE_URL)
+        sub(item, "rights", f"Fuente: AESAN, ficha del {_ddmmyyyy(alert.date)}. Aviso legal: {LICENSE_URL}")
         summary = f"{_kind(alert)} · {_ddmmyyyy(alert.date)} · {category}"
         sub(item, "summary", summary)
         if previous:
@@ -251,7 +258,8 @@ def split_title(title: str) -> tuple[str, str | None, str | None]:
 
 
 def _title_html(alert: Alert, product: str) -> str:
-    badge = ' <span class="upd">Actualización</span>' if alert.is_update else ""
+    label = "Corrección" if alert.title.lower().startswith("correcci") else "Actualización"
+    badge = f' <span class="upd">{label}</span>' if alert.is_update else ""
     return f'<a href="{html.escape(alert.url)}">{html.escape(product)}</a>{badge}'
 
 
@@ -332,6 +340,12 @@ def _since(state: State) -> str:
     return f"{MONTHS[int(date[5:7]) - 1]} de {date[:4]}"
 
 
+def _latest_date(state: State) -> str:
+    """Fecha de la ficha más reciente, para el pie: AESAN pide indicar la última actualización."""
+    latest = entries(state)[:1]
+    return f" Última ficha recogida: {_ddmmyyyy(latest[0]['date'])}." if latest else ""
+
+
 def _summary(state: State) -> str:
     total = len(state.alerts)
     return f"<p>{total} alertas desde {_since(state)}.</p>" if total > 1 else ""
@@ -404,6 +418,7 @@ def build_index(state: State, base_url: str, telegram: str | None = None) -> str
         feed=html.escape(feed_url),
         fuente=SOURCE_URL,
         licencia=LICENSE_URL,
+        ultima_ficha=_latest_date(state),
         repo=REPO_URL,
         json_ld=_json_ld(base_url, _last_updated(state)),
         estilo=_web("estilo.css"),
@@ -433,6 +448,8 @@ def build_llms_txt(state: State, base_url: str, telegram: str | None = None) -> 
 
 AESAN no publica RSS ni API de sus alertas. Este proyecto independiente lee su buscador
 ({SOURCE_URL}) cada 30 minutos y publica las alertas nuevas como feed Atom.
+Fuente de los datos: AESAN, reutilizados según su aviso legal ({LICENSE_URL}). Si los reutilizas, cita a AESAN y la
+fecha de cada ficha, y no alteres su contenido.
 No es una fuente oficial: ante cualquier duda, prevalece la ficha de AESAN enlazada en cada entrada.
 
 ## Cómo usarlo
