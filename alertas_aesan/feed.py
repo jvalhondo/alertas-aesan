@@ -25,7 +25,7 @@ from collections.abc import Sequence
 from .channels.telegram import format_message
 from .config import CATEGORY_LABELS, telegram_channel
 from .models import Alert
-from .state import HISTORY, State
+from .state import HISTORY, State, detected_at
 
 ATOM_NS = "http://www.w3.org/2005/Atom"
 FEED_TITLE = "Alertas alimentarias AESAN"
@@ -133,7 +133,7 @@ def _published(date: str) -> str:
 
 
 def _updated(entry: dict) -> str:
-    return entry["first_seen"].replace("+00:00", "Z")
+    return detected_at(entry).replace("+00:00", "Z")
 
 
 def _ddmmyyyy(date: str) -> str:

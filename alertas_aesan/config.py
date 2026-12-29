@@ -22,6 +22,8 @@ CATEGORY_LABELS = {
     "complementos": "Complementos alimenticios",
 }
 
+REPUBLISHED_NOTE = "AESAN ha actualizado esta ficha, ya publicada antes. Puede incluir productos o lotes nuevos."
+
 USER_AGENT = "alertas-aesan-bot/0.1 (+aviso de alertas alimentarias)"
 
 

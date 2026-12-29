@@ -52,11 +52,17 @@ def extract(settings: Settings, session: requests.Session | None = None) -> tupl
             errors.append(str(exc))
             found.extend(exc.alerts)
 
+    seen_at = now_iso()  # la misma para toda la tanda: el feed la usa para saber qué alerta es anterior
+    republished = 0
+    for alert in found:
+        if state.is_republished(alert):
+            state.republish(alert, seen_at)
+            republished += 1
+
     bootstrap = state.is_empty()
     watched = {e["category"] for e in state.alerts.values()}
     # Una por id: si sale en dos categorías, cuenta la primera.
     new = list({a.id: a for a in reversed(found) if not state.knows(a.id)}.values())[::-1]
-    seen_at = now_iso()  # la misma para toda la tanda: el feed la usa para saber qué alerta es anterior
     for alert in new:
         # En el primer arranque se marcan como ya enviadas para no mandar una avalancha. Si solo es nueva
         # la categoría, van como histórico: así tampoco entran de golpe en el feed, que ya tiene lectores.
@@ -70,7 +76,10 @@ def extract(settings: Settings, session: requests.Session | None = None) -> tupl
     state.data.pop("last_run", None)  # sin marca de tiempo: solo hay commit si cambian las alertas
     state.prune(settings.max_alerts_kept)
     state.save()
-    log.info("Alertas leídas: %d, nuevas: %d%s", len(found), len(new), " (arranque inicial)" if bootstrap else "")
+    log.info(
+        "Alertas leídas: %d, nuevas: %d, actualizadas: %d%s",
+        len(found), len(new), republished, " (arranque inicial)" if bootstrap else "",
+    )
     return errors, outages
 
 

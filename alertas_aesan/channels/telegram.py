@@ -6,7 +6,7 @@ import html
 
 import requests
 
-from ..config import CATEGORY_LABELS
+from ..config import CATEGORY_LABELS, REPUBLISHED_NOTE
 from ..models import Alert
 
 API_URL = "https://api.telegram.org"
@@ -16,8 +16,9 @@ def format_message(alert: Alert) -> dict:
     kind = "ℹ️ Actualización de una alerta" if alert.is_update else "⚠️ Nueva alerta alimentaria"
     day, month, year = alert.date[8:10], alert.date[5:7], alert.date[0:4]
     category = CATEGORY_LABELS.get(alert.category, alert.category)
+    note = f"{REPUBLISHED_NOTE}\n\n" if alert.republished else ""
     return {
-        "text": f"<b>{kind}</b>\n\n{html.escape(alert.title)}\n\nFuente: AESAN, ficha del {day}/{month}/{year}\nCategoría: {html.escape(category)}",
+        "text": f"<b>{kind}</b>\n\n{html.escape(alert.title)}\n\n{note}Fuente: AESAN, ficha del {day}/{month}/{year}\nCategoría: {html.escape(category)}",
         "parse_mode": "HTML",
         "link_preview_options": {"is_disabled": True},
         "reply_markup": {"inline_keyboard": [[{"text": "Ver la ficha en AESAN", "url": alert.url}]]},
