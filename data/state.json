@@ -529,6 +529,18 @@
       "title": "Alerta por posible presencia de semillas de Abrus precatorius en sazonadores que contienen pimienta rosa procedentes de España con materia prima de Brasil (Ref. ES2026/763)",
       "url": "https://www.aesan.gob.es/alertas/2026_101"
     },
+    "2026_102": {
+      "category": "toda-la-poblacion",
+      "date": "2026-12-30",
+      "delivered": {
+        "ntfy": "2026-12-30T14:31:04+00:00",
+        "telegram": "2026-12-30T14:31:05+00:00"
+      },
+      "first_seen": "2026-12-30T14:31:04+00:00",
+      "id": "2026_102",
+      "title": "Alerta por posible presencia de semillas de Abrus precatorius en sazonadores que contienen pimienta rosa procedentes de España con materia prima de Brasil (Ref. ES2026/774)",
+      "url": "https://www.aesan.gob.es/alertas/2026_102"
+    },
     "2026_12": {
       "category": "toda-la-poblacion",
       "date": "2026-02-22",
