@@ -18,6 +18,11 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def detected_at(entry: dict) -> str:
+    """Cuándo se detectó lo último que hay que avisar: la alerta o, si AESAN la actualizó, el cambio."""
+    return entry.get("republished") or entry["first_seen"]
+
+
 class State:
     def __init__(self, path: str, data: dict | None = None):
         self.path = path
@@ -54,6 +59,17 @@ class State:
             **alert.to_dict(), "first_seen": first_seen or now_iso(), "delivered": delivered or {},
         }
 
+    def is_republished(self, alert: Alert) -> bool:
+        """AESAN a veces amplía una alerta en su misma ficha: solo le pone una fecha más reciente."""
+        return self.knows(alert.id) and alert.date > self.alerts[alert.id]["date"]
+
+    def republish(self, alert: Alert, seen_at: str) -> None:
+        """Guarda la ficha actualizada y la deja pendiente en todos los canales.
+
+        `first_seen` no cambia: ordena las alertas de un caso, y moverlo alteraría entradas del feed ya publicadas.
+        """
+        self.alerts[alert.id].update(title=alert.title, date=alert.date, republished=seen_at, delivered={})
+
     def mark_delivered(self, alert_id: str, channel: str) -> None:
         self.alerts[alert_id]["delivered"][channel] = now_iso()
 
@@ -66,7 +82,7 @@ class State:
         if channel in self.data.get("channels", {}) or any(channel in e["delivered"] for e in self.alerts.values()):
             return
         waiting = self._waiting(channel, retry_days)
-        since = max((e["first_seen"] for e in waiting), default=now_iso())
+        since = max((detected_at(e) for e in waiting), default=now_iso())
         self.data.setdefault("channels", {})[channel] = since
         self.save()
 
@@ -83,7 +99,7 @@ class State:
         for entry in self.alerts.values():
             if entry["delivered"].keys() & {channel, BOOTSTRAP, HISTORY}:
                 continue
-            if datetime.fromisoformat(entry["first_seen"]).timestamp() < cutoff or entry["first_seen"] < since:
+            if datetime.fromisoformat(detected_at(entry)).timestamp() < cutoff or detected_at(entry) < since:
                 continue
             result.append(entry)
         return result

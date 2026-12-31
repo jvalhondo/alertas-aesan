@@ -5,7 +5,7 @@ import requests
 
 from alertas_aesan.__main__ import run
 from alertas_aesan.channels.ntfy import format_message
-from alertas_aesan.config import Settings
+from alertas_aesan.config import REPUBLISHED_NOTE, Settings
 from alertas_aesan.models import Alert
 
 
@@ -298,3 +298,41 @@ def test_send_alone_never_reports_success(tmp_path, pings):
     s = settings(tmp_path, healthcheck_url="https://hc.example/x")
     assert COMMANDS["enviar"](s) == 0
     assert pings == [], "taparía una caída de AESAN detectada por buscar"
+
+
+def test_republished_page_is_sent_again_once(tmp_path, listing_html, monkeypatch):
+    """AESAN a veces amplía una alerta en su misma ficha, solo con una fecha más reciente."""
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    run(s, FakeSession(listing_html))
+    path = tmp_path / "state.json"
+    state = json.loads(path.read_text())
+    current = state["alerts"]["2026_94"]["date"]
+    state["alerts"]["2026_94"].update(date="2026-12-01", first_seen="2026-12-01T10:00:00+00:00")
+    path.write_text(json.dumps(state))
+
+    assert run(s, FakeSession(listing_html)) == 0
+    assert [p["click"].rsplit("/", 1)[1] for p in sent] == ["2026_94"]
+    assert sent[0]["title"] == "AESAN · Actualización de alerta"
+    assert REPUBLISHED_NOTE in sent[0]["message"]
+    entry = json.loads(path.read_text())["alerts"]["2026_94"]
+    assert entry["date"] == current
+    assert entry["first_seen"] == "2026-12-01T10:00:00+00:00"
+
+    before = path.read_bytes()
+    assert run(s, FakeSession(listing_html)) == 0
+    assert len(sent) == 1 and path.read_bytes() == before
+
+
+def test_older_date_does_not_resend(tmp_path, listing_html, monkeypatch):
+    sent = []
+    monkeypatch.setattr("alertas_aesan.channels.ntfy.NtfyChannel.publish", lambda self, p: sent.append(p))
+    s = settings(tmp_path)
+    run(s, FakeSession(listing_html))
+    path = tmp_path / "state.json"
+    state = json.loads(path.read_text())
+    state["alerts"]["2026_94"]["date"] = "2099-01-01"
+    path.write_text(json.dumps(state))
+    assert run(s, FakeSession(listing_html)) == 0
+    assert sent == []

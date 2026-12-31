@@ -61,7 +61,7 @@ Si reutilizas estos datos, tienes que cumplir las mismas condiciones. El diseño
 | Feed | `alertas_aesan/feed.py` | Genera `feed.xml` (Atom), `index.html`, `llms.txt` y `sitemap.xml` a partir del estado. No es un canal: es una vista del estado que se publica en GitHub Pages. La plantilla, el estilo y las imágenes de la página están en `alertas_aesan/web/`. |
 | Monitor | `alertas_aesan/monitor.py` | Latido externo opcional y aviso técnico si algo falla. |
 
-En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta". En el feed, cada ampliación es una entrada propia con enlaces a las alertas anteriores del mismo caso (misma referencia oficial, p. ej. `ES2026/711`); en la página web, las alertas de un mismo caso salen agrupadas.
+En la primera ejecución todas las alertas existentes se marcan como vistas, para no enviar una avalancha. Las ampliaciones de alertas anteriores llegan como "Actualización de alerta". También las fichas ya enviadas que AESAN actualiza sin crear otra: lo indica poniéndoles una fecha más reciente. En el feed, cada ampliación es una entrada propia con enlaces a las alertas anteriores del mismo caso (misma referencia oficial, p. ej. `ES2026/711`); en la página web, las alertas de un mismo caso salen agrupadas.
 
 ## Configuración en GitHub
 

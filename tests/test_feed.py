@@ -2,6 +2,7 @@ import xml.etree.ElementTree as ET
 
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 
 from alertas_aesan.feed import ATOM_NS, MAX_ENTRIES, RECENT_ROWS, build_atom, build_index, build_llms_txt, build_sitemap, fingerprint, split_title, write_site
@@ -312,3 +313,26 @@ def test_corrections_are_not_called_updates(tmp_path):
     state = State(str(tmp_path / "state.json"))
     add_case(state, "2026_5_correccion", "Corrección de errores sobre la alerta por X en queso", "2026-12-18", "2026-12-18T10:00:00+00:00")
     assert 'class="upd">Corrección</span>' in build_index(state, BASE)
+
+
+def test_republished_entry_is_updated_without_touching_its_case(tmp_path):
+    state = State(str(tmp_path / "state.json"))
+    old = Alert("2026_94_amp2", "toda-la-poblacion", "Ampliación (Ref. ES2026/747)", "2026-12-22",
+                "https://www.aesan.gob.es/alertas/2026_94_amp2")
+    state.add(old, first_seen="2026-12-22T14:00:00+00:00")
+    state.add(Alert("2026_96", "toda-la-poblacion", "Alerta (Ref. ES2026/747)", "2026-12-23",
+                    "https://www.aesan.gob.es/alertas/2026_96"), first_seen="2026-12-23T11:00:00+00:00")
+
+    def by_id():
+        root = ET.fromstring(build_atom(state, BASE))
+        return {e.find("a:id", NS).text.rsplit("/", 1)[1]: e for e in root.findall("a:entry", NS)}
+
+    def links(entry):
+        return [link.get("href") for link in entry.findall("a:link[@rel='related']", NS)]
+
+    before = links(by_id()["2026_96"])
+    state.republish(replace(old, date="2026-12-29"), "2026-12-29T18:00:00+00:00")
+    after = by_id()
+    assert after["2026_94_amp2"].find("a:updated", NS).text == "2026-12-29T18:00:00Z"
+    assert after["2026_96"].find("a:updated", NS).text == "2026-12-23T11:00:00Z"
+    assert links(after["2026_96"]) == before == [old.url]
